@@ -6,13 +6,13 @@
 │cache          : /var/cache/pacman/pkg/                    ││  Reload package data                          re-read databases     │
 │AUR helper     : yay                                       ││  Clear cached AUR package list                force refresh         │
 │root           : no                                        ││                                                                     │
-│sudo           : password required — run `sudo -v` first   ││download fresh sync databases with pacman -Sy                        │
-│AUR list cache : /home/lycoris/.cache/ppm/aur-packages.gz  ││                                                                     │
+│sudo           : PPM asks for the password when needed     ││download fresh sync databases with pacman -Sy                        │
+│AUR list cache : .ppm-cache/aur-packages.gz                ││                                                                     │
 │downloads      : /home/lycoris/ppm-rs/downloads            ││                                                                     │
 │                                                           ││                                                                     │
-│packages       : 144 469                                   ││                                                                     │
+│packages       : 144 470                                   ││                                                                     │
 │installed      : 1 449                                     ││                                                                     │
-│updates        : 16                                        ││                                                                     │
+│updates        : 19                                        ││                                                                     │
 │cache size     : 12.9 GiB                                  ││                                                                     │
 │                                                           ││                                                                     │
 │                                                           ││                                                                     │
@@ -37,4 +37,4 @@
 │                                                           ││                                                                     │
 ╰───────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
  ↑↓ choose   Enter run action   Esc back
- pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

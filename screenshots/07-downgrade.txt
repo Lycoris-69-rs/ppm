@@ -2,39 +2,39 @@
   > Search cached package versions▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ╭ PACKAGES · 2 114 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
-│ PACKAGE                                                    VERSION      STATE  ┃│ ● INSTALLED                                    │
-│▸ 7zip                                                    26.06-1.1  installed  ││                                                │
-│  7zip                                                    26.04-1.1      newer  ││Package Information                             │
-│  a52dec                                                  0.8.0-3.1  installed  ││Name          : 7zip                            │
-│  aalib                                                 1.4rc5-19.1  installed  ││Cached version: 26.06-1.1                       │
-│  abseil-cpp                                         20260817.0-2.1  installed  ││Installed     : 26.06-1.1                       │
-│  accountsservice                                       26.27.3-1.1  installed  ││Architecture  : x86_64_v4                       │
-│  acl                                                     2.4.0-1.1  installed  ││File size     : 438 B                           │
-│  ada                                                     4.1.1-1.1  installed  ││Location      : /var/cache/pacman/pkg/7zip-26.06│
-│  ada                                                     4.0.0-1.1      newer  ││                -1.1-x86_64_v4.pkg.tar.zst.sig  │
-│  adw-gtk-theme                                               6.5-1  installed  ││                                                │
-│  adwaita-cursors                                            51.0-1  installed  ││Reinstalling this tarball downgrades the package│
-│  adwaita-fonts                                              51.0-2  installed  ││                                                │
-│  adwaita-icon-theme                                         51.0-1  installed  ││                                                │
-│  adwaita-icon-theme-legacy                                  46.2-3  installed  ││                                                │
-│  alacritty                                              0.17.0-1.2  installed  ││                                                │
-│  alsa-card-profiles                                     1:1.6.12-1  installed  ││                                                │
-│  alsa-card-profiles                                      1:1.6.9-1      newer  ││                                                │
-│  alsa-firmware                                             1.2.4-4  installed  ││                                                │
-│  alsa-lib                                             1.2.16.1-1.1  installed  ││                                                │
-│  alsa-plugins                                         1:1.2.12-6.1  installed  ││                                                │
-│  alsa-topology-conf                                      1.2.5.1-4  installed  ││                                                │
-│  alsa-ucm-conf                                          1.2.16.1-1  installed  ││                                                │
-│  alsa-utils                                             1.2.16-1.1  installed  ││                                                │
-│  ananicy-cpp                                             1.2.0-1.1  installed  ││                                                │
-│  aom                                                    3.15.3-1.1  installed  ││                                                │
-│  aom                                                    3.15.2-1.1      newer  ││                                                │
-│  appstream                                               1.2.3-1.1  installed  ││                                                │
-│  appstream                                               1.2.1-1.1      newer  ││                                                │
-│  appstream-qt                                            1.2.3-1.1  installed  ││                                                │
-│  archlinux-appstream-data                               20261017-1  installed  ││                                                │
-│  archlinux-keyring                                    1:20260909-1  installed  ││                                                │
-│  argon2                                               20190702-7.1  installed  ││                                                │
+│   PACKAGE                                                    VERSION      STATE┃│ ● INSTALLED                                    │
+│▸  7zip                                                    26.06-1.1  installed ││                                                │
+│   7zip                                                    26.04-1.1      newer ││Package Information                             │
+│   a52dec                                                  0.8.0-3.1  installed ││Name          : 7zip                            │
+│   aalib                                                 1.4rc5-19.1  installed ││Cached version: 26.06-1.1                       │
+│   abseil-cpp                                         20260817.0-2.1  installed ││Installed     : 26.06-1.1                       │
+│   accountsservice                                       26.27.3-1.1  installed ││Architecture  : x86_64_v4                       │
+│   acl                                                     2.4.0-1.1  installed ││File size     : 438 B                           │
+│   ada                                                     4.1.1-1.1  installed ││Location      : /var/cache/pacman/pkg/7zip-26.06│
+│   ada                                                     4.0.0-1.1      newer ││                -1.1-x86_64_v4.pkg.tar.zst.sig  │
+│   adw-gtk-theme                                               6.5-1  installed ││                                                │
+│   adwaita-cursors                                            51.0-1  installed ││Reinstalling this tarball downgrades the package│
+│   adwaita-fonts                                              51.0-2  installed ││                                                │
+│   adwaita-icon-theme                                         51.0-1  installed ││                                                │
+│   adwaita-icon-theme-legacy                                  46.2-3  installed ││                                                │
+│   alacritty                                              0.17.0-1.2  installed ││                                                │
+│   alsa-card-profiles                                     1:1.6.12-1  installed ││                                                │
+│   alsa-card-profiles                                      1:1.6.9-1      newer ││                                                │
+│   alsa-firmware                                             1.2.4-4  installed ││                                                │
+│   alsa-lib                                             1.2.16.1-1.1  installed ││                                                │
+│   alsa-plugins                                         1:1.2.12-6.1  installed ││                                                │
+│   alsa-topology-conf                                      1.2.5.1-4  installed ││                                                │
+│   alsa-ucm-conf                                          1.2.16.1-1  installed ││                                                │
+│   alsa-utils                                             1.2.16-1.1  installed ││                                                │
+│   ananicy-cpp                                             1.2.0-1.1  installed ││                                                │
+│   aom                                                    3.15.3-1.1  installed ││                                                │
+│   aom                                                    3.15.2-1.1      newer ││                                                │
+│   appstream                                               1.2.3-1.1  installed ││                                                │
+│   appstream                                               1.2.1-1.1      newer ││                                                │
+│   appstream-qt                                            1.2.3-1.1  installed ││                                                │
+│   archlinux-appstream-data                               20261017-1  installed ││                                                │
+│   archlinux-keyring                                    1:20260909-1  installed ││                                                │
+│   argon2                                               20190702-7.1  installed ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter reinstall cached   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

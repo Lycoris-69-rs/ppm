@@ -219,7 +219,7 @@ fn draw_overview(frame: &mut Frame, app: &App, area: Rect) {
             } else if info.sudo_ready {
                 "ready (cached)"
             } else {
-                "password required — run sudo -v"
+                "asked on demand by PPM"
             }
         })
         .unwrap_or("—");

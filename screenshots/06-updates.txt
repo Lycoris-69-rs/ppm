@@ -1,27 +1,27 @@
-  UPDATE PACKAGES 16 shown / 16 total
+  UPDATE PACKAGES 19 shown / 19 total
   > Search available updates▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 16 ─────────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
-│ PACKAGE                                                    VERSION      STATE  ││ ● UPGRADE AVAILABLE                            │
-│▸ cef                                                     158.0.6-1    upgrade  ││                                                │
-│  chromium                                           .0.8127.88-2.1    upgrade  ││Package Information                             │
-│  ffmpeg                                                  2:9.1-2.1    upgrade  ││Update  156.0.30-2 → 158.0.6-1                  │
-│  flex                                                    2.7.9-1.1    upgrade  ││Name          : cef                             │
-│  libe-book                                               0.1.5-1.1    upgrade  ││Version       : 158.0.6-1                       │
-│  libgme                                                  0.6.6-1.1    upgrade  ││Installed     : 156.0.30-2                      │
-│  luajit                                             50+b82d612-1.1    upgrade  ││Source        : pacman repositories             │
-│  python-platformdirs                                      4.14.9-1    upgrade  ││                                                │
-│  python-shtab                                             1.14.0-1    upgrade  ││Chromium Embedded Framework (CEF), simple       │
-│  sdbus-cpp                                               2.4.0-1.1    upgrade  ││framework for embedding Chromium-based browsers │
-│  shadow                                             20.4.arch1-1.1    upgrade  ││in other applications                           │
-│  telegram-desktop                                        7.4.7-1.1    upgrade  ││                                                │
-│  v2ray-domain-list-community                        261129021924-1    upgrade  ││Download size : 123.27 MiB                      │
-│  vesktop-bin                                               1.7.2-1    upgrade  ││Installed size: 383.27 MiB                      │
-│  wine                                                    11.23-1.1    upgrade  ││Upstream      : https://chromiumembedded.github…│
-│  xl2tpd                                                 1.3.21-1.1    upgrade  ││Licenses      : BSD-3-Clause                    │
-│                                                                                ││Depends on    : alsa-lib · at-spi2-core · dbus ·│
-│                                                                                ││                libdrm · libffi · libpulse ·…   │
-│                                                                                ││Packager      : Jonathan Grotelüschen…          │
+╭ PACKAGES · 19 ─────────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+│   PACKAGE                                                    VERSION      STATE││ ● UPGRADE AVAILABLE                            │
+│▸  cef                                                     158.0.6-1    upgrade ││                                                │
+│   chromium                                           .0.8127.88-2.1    upgrade ││Package Information                             │
+│   fastfetch                                              2.72.0-1.1    upgrade ││Update  156.0.30-2 → 158.0.6-1                  │
+│   ffmpeg                                                  2:9.1-2.1    upgrade ││Name          : cef                             │
+│   flex                                                    2.7.9-1.1    upgrade ││Version       : 158.0.6-1                       │
+│   libe-book                                               0.1.5-1.1    upgrade ││Installed     : 156.0.30-2                      │
+│   libgme                                                  0.6.6-1.1    upgrade ││Source        : pacman repositories             │
+│   luajit                                             50+b82d612-1.1    upgrade ││                                                │
+│   lutris                                                   0.5.23-1    upgrade ││Chromium Embedded Framework (CEF), simple       │
+│   python-lxml                                             6.2.1-1.1    upgrade ││framework for embedding Chromium-based browsers │
+│   python-platformdirs                                      4.14.9-1    upgrade ││in other applications                           │
+│   python-shtab                                             1.14.0-1    upgrade ││                                                │
+│   sdbus-cpp                                               2.4.0-1.1    upgrade ││Download size : 123.27 MiB                      │
+│   shadow                                             20.4.arch1-1.1    upgrade ││Installed size: 383.27 MiB                      │
+│   telegram-desktop                                        7.4.7-1.1    upgrade ││Upstream      : https://chromiumembedded.github…│
+│   v2ray-domain-list-community                        261129021924-1    upgrade ││Licenses      : BSD-3-Clause                    │
+│   vesktop-bin                                               1.7.2-1    upgrade ││Depends on    : alsa-lib · at-spi2-core · dbus ·│
+│   wine                                                    11.23-1.1    upgrade ││                libdrm · libffi · libpulse ·…   │
+│   xl2tpd                                                 1.3.21-1.1    upgrade ││Packager      : Jonathan Grotelüschen…          │
 │                                                                                ││Build date    : Wed Nov 25 16:30:10 2026        │
 │                                                                                ││                                                │
 │                                                                                ││                                                │
@@ -37,4 +37,4 @@
 │                                                                                ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter upgrade   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

@@ -1,40 +1,40 @@
-  INSTALL PACKAGES 31 799 shown / 144 469 total
+  INSTALL PACKAGES 31 799 shown / 144 470 total
   > git▏                                                                                                             31 799 matches
 ──────────────╔ HELP ════════════════════════════════════════════════════════════════════════════════════════════════╗──────────────
 ╭ PACKAGES · 3║ PPM · Powerful Package Manager                                                                       ║─────────────╮
-│ PACKAGE     ║ Every pacman repository and the AUR in one flat searchable list.                                     ║             │
-│▸ git        ║                                                                                                      ║             │
-│  git-absorb ║ GLOBAL                                                                                               ║             │
-│  git-ad-git ║  ↑ ↓ / j k   move the selection                                                                      ║             │
-│  git-add-int║  Enter       select / confirm                                                                        ║             │
-│  git-age    ║  Esc         step back (clears the search first)                                                     ║             │
-│  git-age-bin║  F1 or ?     show this help                                                                          ║             │
-│  git-age-key║  Ctrl+C      quit PPM                                                                                ║             │
-│  git-ai-bin ║                                                                                                      ║l system     │
-│  git-alerts-║ PACKAGE BROWSER                                                                                      ║             │
-│  git-annex  ║  type        filter the flat package list                                                            ║             │
-│  git-annex-a║  Backspace   delete a character                                                                      ║             │
-│  git-annex-d║  Ctrl+U      clear the search field                                                                  ║/            │
-│  git-annex-m║  Ctrl+D      download the selected/marked packages only                                              ║             │
-│  git-annex-r║  Space       mark a package for a batch action                                                       ║ · perl-error│
-│  git-annex-r║  Enter       install / remove / upgrade / reinstall                                                  ║openssl ·…   │
-│  git-annex-r║  Ctrl+R      reload package data                                                                     ║ upstream zsh│
-│  git-annex-r║                                                                                                      ║tk and git…  │
-│  git-annex-r║ NOTES                                                                                                ║             │
-│  git-annex-r║  downloads   package tarballs and AUR snapshots are saved to the downloads directory                 ║ 2026        │
-│  git-annex-s║  sudo        system changes run through `sudo -n`; run `sudo -v` in a terminal first (or start PPM   ║             │
-│  git-annex-s║ as root) to cache credentials                                                                        ║             │
-│  git-apprais║  AUR         AUR packages are built and installed with yay or paru, which need sudo credentials as   ║             │
-│  git-archaeo║ well                                                                                                 ║             │
-│  git-archive║  remove modeson the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn; force ║             │
-│  git-archive║ modes are marked dangerous                                                                           ║             │
-│  git-assembl║  flat list   repositories are merged on purpose: only per-package metadata mentions the AUR          ║             │
-│  git-auto-sy║                                                                                                      ║             │
-│  git-autofix║                                                                                                      ║             │
-│  git-autofix║                                                                                                      ║             │
-│  git-backdat║                                                                                                      ║             │
-│  git-backup ║                                                                                                      ║             │
-│  git-backup-║                                                                                                      ║             │
+│   PACKAGE   ║ Every pacman repository and the AUR in one flat searchable list.                                     ║             │
+│▸  git       ║                                                                                                      ║             │
+│   git-absorb║ GLOBAL                                                                                               ║             │
+│   git-ad-git║  ↑ ↓ / j k    move the selection                                                                     ║             │
+│   git-add-in║  Enter        select / confirm                                                                       ║             │
+│   git-age   ║  Esc          step back (clears the search first)                                                    ║             │
+│   git-age-bi║  F1 or ?      show this help                                                                         ║             │
+│   git-age-ke║  Ctrl+C       quit PPM                                                                               ║             │
+│   git-ai-bin║                                                                                                      ║l system     │
+│   git-alerts║ PACKAGE BROWSER                                                                                      ║             │
+│   git-annex ║  type         filter the flat package list                                                           ║             │
+│   git-annex-║  Backspace    delete a character                                                                     ║             │
+│   git-annex-║  Ctrl+U       clear the search field                                                                 ║/            │
+│   git-annex-║  Ctrl+D       open the download picker: Space selects several files                                  ║             │
+│   git-annex-║  Space        mark several packages for install/upgrade/download                                     ║ · perl-error│
+│   git-annex-║  Enter        install / remove / upgrade / reinstall                                                 ║openssl ·…   │
+│   git-annex-║  Ctrl+R       reload package data                                                                    ║ upstream zsh│
+│   git-annex-║                                                                                                      ║tk and git…  │
+│   git-annex-║ NOTES                                                                                                ║             │
+│   git-annex-║  downloads    package tarballs and AUR snapshots are saved to the downloads directory                ║ 2026        │
+│   git-annex-║  sudo         system changes (install/remove/update/downgrade/clean) ask for your sudo password in a ║             │
+│   git-annex-║ secure prompt; the password is used once and never stored or logged; read-only queries and downloads ║             │
+│   git-apprai║ need no root                                                                                         ║             │
+│   git-archae║  AUR          AUR packages are built and installed with yay or paru; PPM asks for the sudo password  ║             │
+│   git-archiv║ before the helper starts                                                                             ║             │
+│   git-archiv║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │
+│   git-assemb║ force modes are marked dangerous                                                                     ║             │
+│   git-auto-s║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
+│   git-autofi║                                                                                                      ║             │
+│   git-autofi║                                                                                                      ║             │
+│   git-backda║                                                                                                      ║             │
+│   git-backup║                                                                                                      ║             │
+│   git-backup║                                                                                                      ║             │
 ╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

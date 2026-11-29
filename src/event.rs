@@ -69,6 +69,12 @@ pub enum AppEvent {
         message: String,
         reload: ReloadKind,
     },
+    SudoProbe {
+        ready: bool,
+    },
+    SudoChecked {
+        result: Result<(), String>,
+    },
     Toast(String),
     LoadError {
         what: &'static str,

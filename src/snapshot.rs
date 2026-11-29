@@ -9,8 +9,9 @@ use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::style::{Color, Modifier};
 
-use crate::app::{App, BrowseMode, ConfirmDialog, Operation, PendingAction};
-use crate::event::{AppEvent, Progress};
+use crate::app::{App, BrowseMode, ConfirmDialog, Operation, PendingAction, RunRequest};
+use crate::event::{AppEvent, Progress, ReloadKind};
+use crate::exec::CmdSpec;
 use crate::model::Source;
 use crate::repo::{Paths, aur, pacman};
 
@@ -78,18 +79,20 @@ pub async fn run(out_dir: &Path) -> Result<()> {
         let command = if source == Source::Aur {
             format!("yay -S --needed --noconfirm {name}")
         } else {
-            format!("sudo -n pacman -S --needed --noconfirm {name}")
+            format!("sudo pacman -S --needed --noconfirm {name}")
         };
         app.confirm = Some(ConfirmDialog {
             title: "Install 1 package(s)".to_string(),
             summary: vec![
                 name.clone(),
-                "Requires sudo: pacman commands run as `sudo -n ...`. Run `sudo -v` first, or start PPM as root."
+                "Administrator rights required: PPM will ask for your sudo password before running."
                     .to_string(),
             ],
             commands: vec![command],
             action: PendingAction::Install(vec![(name, source)]),
             danger: false,
+            needs_sudo: true,
+            scroll: 0,
         });
     }
     render(&mut app, out_dir, "03-confirm")?;
@@ -193,14 +196,43 @@ pub async fn run(out_dir: &Path) -> Result<()> {
     press(&mut app, KeyCode::Enter);
     render(&mut app, out_dir, "12-remove-modes")?;
 
+    back_to_menu(&mut app);
+    app.menu_index = 0;
+    press(&mut app, KeyCode::Enter);
+    type_text(&mut app, "linux");
+    fetch_info(&mut app, &client).await;
+    press_with(&mut app, KeyCode::Char('d'), KeyModifiers::CONTROL);
+    render(&mut app, out_dir, "13-download-picker")?;
+    app.download_picker = None;
+
+    let run = RunRequest {
+        title: "Installing 1 package(s)".to_string(),
+        specs: vec![CmdSpec::privileged(
+            "pacman",
+            ["-S", "--needed", "--noconfirm", "linux"],
+        )],
+        reload: ReloadKind::All,
+    };
+    app.pending_run = Some(run);
+    app.handle_event(AppEvent::SudoProbe { ready: false });
+    for character in "hunter2".chars() {
+        press(&mut app, KeyCode::Char(character));
+    }
+    render(&mut app, out_dir, "14-sudo-password")?;
+    app.password = None;
+
     println!("snapshots written to {}", out_dir.display());
     Ok(())
 }
 
 fn press(app: &mut App, code: KeyCode) {
+    press_with(app, code, KeyModifiers::NONE);
+}
+
+fn press_with(app: &mut App, code: KeyCode, modifiers: KeyModifiers) {
     app.handle_event(AppEvent::Input(Event::Key(KeyEvent {
         code,
-        modifiers: KeyModifiers::NONE,
+        modifiers,
         kind: KeyEventKind::Press,
         state: crossterm::event::KeyEventState::NONE,
     })));

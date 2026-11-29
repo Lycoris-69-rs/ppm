@@ -35,64 +35,341 @@ pub fn draw_confirm(frame: &mut Frame, app: &App, area: Rect) {
     let Some(dialog) = &app.confirm else {
         return;
     };
-    let width = area.width.saturating_sub(6).min(140);
-    let mut body: Vec<Line> = Vec::new();
+    let width = area.width.saturating_sub(8).clamp(40, 108).min(area.width);
+    let text_width = width.saturating_sub(6) as usize;
+    let mut body: Vec<Line<'static>> = Vec::new();
     body.push(Line::from(Span::styled(
         dialog.title.clone(),
         Style::default().add_modifier(Modifier::BOLD),
     )));
     body.push(Line::from(""));
+    if dialog.danger {
+        push_wrapped(
+            &mut body,
+            "THIS OPERATION IS DANGEROUS AND CAN BREAK THE SYSTEM",
+            text_width,
+            " ⚠ ",
+            "   ",
+            Style::default().add_modifier(Modifier::BOLD),
+        );
+        body.push(Line::from(""));
+    }
     for item in &dialog.summary {
-        body.push(Line::from(vec![
-            Span::styled("  • ", Style::default()),
-            Span::styled(item.clone(), Style::default()),
-        ]));
+        push_wrapped(&mut body, item, text_width, " • ", "   ", Style::default());
     }
-    body.push(Line::from(""));
-    body.push(Line::from(Span::styled(
-        "COMMANDS",
-        Style::default().add_modifier(Modifier::BOLD),
-    )));
-    for command in &dialog.commands {
+    if !dialog.commands.is_empty() {
+        body.push(Line::from(""));
         body.push(Line::from(Span::styled(
-            format!("  $ {command}"),
-            Style::default(),
+            "COMMANDS",
+            Style::default().add_modifier(Modifier::BOLD),
         )));
+        for command in &dialog.commands {
+            push_wrapped(
+                &mut body,
+                command,
+                text_width,
+                " $ ",
+                "   ",
+                Style::default(),
+            );
+        }
     }
     body.push(Line::from(""));
-    body.push(Line::from(vec![
-        Span::styled("[Y/Enter]", Style::default().add_modifier(Modifier::BOLD)),
-        Span::styled(" run   ", Style::default()),
-        Span::styled("[N/Esc]", Style::default().add_modifier(Modifier::BOLD)),
-        Span::styled(" cancel", Style::default()),
-    ]));
 
-    let text_width = width.saturating_sub(4) as usize;
-    let wrapped_height: usize = body
-        .iter()
-        .map(|line| {
-            let length = line.width();
-            (length / text_width.max(1)) + 1
-        })
-        .sum();
-    let height = (wrapped_height as u16 + 2)
-        .max(area.height * 65 / 100)
-        .clamp(6, area.height.saturating_sub(2));
+    let max_height = area.height.saturating_sub(2).max(8);
+    let hint_rows = 1u16;
+    let visible_rows = max_height.saturating_sub(2 + hint_rows);
+    let content = body.len() as u16;
+    let height = (content + 2 + hint_rows)
+        .clamp(8, max_height)
+        .min(area.height);
     let rect = overlay_rect(area, width, height);
-
-    frame.render_widget(Clear, rect);
-    frame.render_widget(modal_block("CONFIRM"), rect);
     let inner = Rect {
         x: rect.x + 2,
         y: rect.y + 1,
         width: rect.width.saturating_sub(4),
         height: rect.height.saturating_sub(2),
     };
+    let visible = visible_rows.min(content).max(1) as usize;
+    let scroll = dialog
+        .scroll
+        .min(content.saturating_sub(visible as u16) as usize);
+    let title = if content > visible_rows {
+        format!(
+            "CONFIRM · {}-{} of {}",
+            scroll + 1,
+            (scroll + visible).min(content as usize),
+            content
+        )
+    } else {
+        "CONFIRM".to_string()
+    };
+
+    frame.render_widget(Clear, rect);
+    frame.render_widget(modal_block(&title), rect);
     frame.render_widget(
-        Paragraph::new(body)
-            .style(Style::default())
-            .wrap(Wrap { trim: false }),
-        inner,
+        Paragraph::new(
+            body.into_iter()
+                .skip(scroll)
+                .take(visible)
+                .collect::<Vec<_>>(),
+        ),
+        Rect {
+            height: inner.height.saturating_sub(hint_rows),
+            ..inner
+        },
+    );
+
+    let mut hints = vec![
+        Span::styled("[Enter] run", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled("   ", Style::default()),
+        Span::styled(
+            "[Esc] cancel",
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+    ];
+    if content > visible_rows {
+        hints.push(Span::styled("   ", Style::default()));
+        hints.push(Span::styled(
+            "[↑↓] scroll",
+            Style::default().add_modifier(Modifier::BOLD),
+        ));
+    }
+    if dialog.needs_sudo {
+        hints.push(Span::styled(
+            "   sudo password requested",
+            Style::default().add_modifier(Modifier::DIM),
+        ));
+    }
+    frame.render_widget(
+        Paragraph::new(Line::from(hints)),
+        Rect {
+            y: inner.y + inner.height.saturating_sub(hint_rows),
+            height: hint_rows,
+            ..inner
+        },
+    );
+}
+
+pub fn draw_password(frame: &mut Frame, app: &App, area: Rect) {
+    let Some(prompt) = &app.password else {
+        return;
+    };
+    let width = area.width.saturating_sub(8).clamp(50, 92).min(area.width);
+    let text_width = width.saturating_sub(6) as usize;
+    let mut body: Vec<Line<'static>> = Vec::new();
+    body.push(Line::from(Span::styled(
+        prompt.title.clone(),
+        Style::default().add_modifier(Modifier::BOLD),
+    )));
+    body.push(Line::from(""));
+    push_wrapped(
+        &mut body,
+        "PPM needs administrator rights for this operation. Enter your account password: it is handed to sudo once and never stored or written to the log.",
+        text_width,
+        " ",
+        " ",
+        Style::default(),
+    );
+    body.push(Line::from(""));
+    if prompt.busy {
+        body.push(Line::from(vec![
+            Span::styled(" Password  ", Style::default().add_modifier(Modifier::DIM)),
+            Span::styled(
+                "••••••  authenticating…",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+        ]));
+    } else {
+        let masked = "•".repeat(prompt.input.chars().count());
+        body.push(Line::from(vec![
+            Span::styled(" Password  ", Style::default().add_modifier(Modifier::BOLD)),
+            Span::styled(masked, Style::default().add_modifier(Modifier::BOLD)),
+            Span::styled("▏", Style::default().add_modifier(Modifier::BOLD)),
+        ]));
+    }
+    if let Some(error) = &prompt.error {
+        body.push(Line::from(""));
+        push_wrapped(
+            &mut body,
+            &format!("! {error}"),
+            text_width,
+            " ",
+            " ",
+            Style::default().add_modifier(Modifier::BOLD),
+        );
+    }
+    if prompt.attempts > 0 {
+        body.push(Line::from(Span::styled(
+            format!(" attempt {} of 3", prompt.attempts.min(3)),
+            Style::default().add_modifier(Modifier::DIM),
+        )));
+    }
+    body.push(Line::from(""));
+    body.push(Line::from(vec![
+        Span::styled(
+            "[Enter] authenticate",
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+        Span::styled("   ", Style::default()),
+        Span::styled(
+            "[Esc] cancel operation",
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+    ]));
+
+    let height = (body.len() as u16 + 2)
+        .min(area.height.saturating_sub(2))
+        .max(8);
+    let rect = overlay_rect(area, width, height);
+    let inner = Rect {
+        x: rect.x + 2,
+        y: rect.y + 1,
+        width: rect.width.saturating_sub(4),
+        height: rect.height.saturating_sub(2),
+    };
+    frame.render_widget(Clear, rect);
+    frame.render_widget(modal_block("SUDO PASSWORD"), rect);
+    frame.render_widget(Paragraph::new(body), inner);
+}
+
+pub fn draw_download_picker(frame: &mut Frame, app: &App, area: Rect) {
+    let Some(picker) = &app.download_picker else {
+        return;
+    };
+    let width = area.width.saturating_sub(8).clamp(56, 122).min(area.width);
+    let height = (picker.indices.len() as u16 + 4)
+        .clamp(12, (area.height * 85 / 100).max(12))
+        .min(area.height.saturating_sub(2));
+    let rect = overlay_rect(area, width, height);
+    let title = format!(
+        "DOWNLOAD · {} selected · {} shown",
+        picker.checked.len(),
+        ui::thousands(picker.indices.len())
+    );
+    frame.render_widget(Clear, rect);
+    frame.render_widget(modal_block(&title), rect);
+    let inner = Rect {
+        x: rect.x + 2,
+        y: rect.y + 1,
+        width: rect.width.saturating_sub(4),
+        height: rect.height.saturating_sub(2),
+    };
+    if inner.height < 5 {
+        return;
+    }
+    let list_height = inner.height.saturating_sub(2) as usize;
+    let mut offset = picker.offset;
+    if picker.selected < offset {
+        offset = picker.selected;
+    }
+    if picker.selected >= offset + list_height {
+        offset = picker.selected + 1 - list_height;
+    }
+
+    let header = Line::from(vec![
+        Span::styled("    ", Style::default()),
+        Span::styled(
+            format!(
+                "{:<width$}",
+                "PACKAGE",
+                width = inner.width.saturating_sub(30) as usize
+            ),
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+        Span::styled("  VERSION", Style::default().add_modifier(Modifier::BOLD)),
+    ]);
+    frame.render_widget(Paragraph::new(header), Rect { height: 1, ..inner });
+
+    let mut lines: Vec<Line> = Vec::new();
+    for slot in 0..list_height {
+        let position = offset + slot;
+        let Some(index) = picker.indices.get(position).copied() else {
+            break;
+        };
+        let Some(row) = app.browse.rows.get(index) else {
+            continue;
+        };
+        let checked = picker.checked.contains(&row.name);
+        let selected = position == picker.selected;
+        let cursor = if selected { "▸" } else { " " };
+        let mark = if checked { "[x]" } else { "[ ]" };
+        let name_width = inner.width.saturating_sub(30) as usize;
+        let name: String = if row.name.chars().count() > name_width {
+            let mut truncated: String = row
+                .name
+                .chars()
+                .take(name_width.saturating_sub(1))
+                .collect();
+            truncated.push('…');
+            truncated
+        } else {
+            row.name.clone()
+        };
+        let version = app.row_display_version(row);
+        let mut line = Line::from(vec![
+            Span::styled(
+                format!(" {cursor} {mark} "),
+                if selected {
+                    Style::default().add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default()
+                },
+            ),
+            Span::styled(
+                format!("{name:<name_width$}"),
+                if selected {
+                    Style::default().add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default()
+                },
+            ),
+            ui::source_tag(row.source),
+            Span::styled(
+                format!(" {version:<14}"),
+                Style::default().add_modifier(Modifier::DIM),
+            ),
+        ]);
+        if selected {
+            line = line.style(Style::default().add_modifier(Modifier::BOLD));
+        }
+        lines.push(line);
+    }
+
+    frame.render_widget(
+        Paragraph::new(lines),
+        Rect {
+            y: inner.y + 1,
+            height: list_height as u16,
+            ..inner
+        },
+    );
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled(
+                " [Space] select/unselect",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+            Span::styled("   ", Style::default()),
+            Span::styled("[a] all", Style::default().add_modifier(Modifier::BOLD)),
+            Span::styled("   ", Style::default()),
+            Span::styled("[c] clear", Style::default().add_modifier(Modifier::BOLD)),
+            Span::styled("   ", Style::default()),
+            Span::styled(
+                "[Enter] download",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+            Span::styled("   ", Style::default()),
+            Span::styled(
+                "[Esc] cancel",
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+        ])),
+        Rect {
+            y: inner.y + inner.height - 1,
+            height: 1,
+            ..inner
+        },
     );
 }
 
@@ -164,7 +441,7 @@ pub fn draw_remove_picker(frame: &mut Frame, app: &App, area: Rect) {
 
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(
-        "Removal requires sudo: commands run as `sudo -n pacman ...`. Run `sudo -v` in a terminal first, or start PPM as root.",
+        "Removal needs administrator rights: PPM will ask for your sudo password before running pacman.",
         Style::default().add_modifier(Modifier::DIM),
     )));
     lines.push(Line::from(""));
@@ -381,8 +658,14 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         ("type", "filter the flat package list"),
         ("Backspace", "delete a character"),
         ("Ctrl+U", "clear the search field"),
-        ("Ctrl+D", "download the selected/marked packages only"),
-        ("Space", "mark a package for a batch action"),
+        (
+            "Ctrl+D",
+            "open the download picker: Space selects several files",
+        ),
+        (
+            "Space",
+            "mark several packages for install/upgrade/download",
+        ),
         ("Enter", "install / remove / upgrade / reinstall"),
         ("Ctrl+R", "reload package data"),
     ] {
@@ -397,11 +680,11 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         ),
         (
             "sudo",
-            "every install/remove/update/downgrade/clean command runs through `sudo -n`; run `sudo -v` in a terminal first (or start PPM as root) to cache credentials; read-only queries and downloads need no root",
+            "system changes (install/remove/update/downgrade/clean) ask for your sudo password in a secure prompt; the password is used once and never stored or logged; read-only queries and downloads need no root",
         ),
         (
             "AUR",
-            "AUR packages are built and installed with yay or paru, which need sudo credentials as well",
+            "AUR packages are built and installed with yay or paru; PPM asks for the sudo password before the helper starts",
         ),
         (
             "remove modes",
@@ -439,9 +722,86 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
 
 fn help_line(key: &str, description: &str) -> Line<'static> {
     Line::from(vec![
-        Span::styled(format!(" {key:<12}"), Style::default()),
+        Span::styled(format!(" {key:<12} "), Style::default()),
         Span::styled(description.to_string(), Style::default()),
     ])
+}
+
+fn push_wrapped(
+    body: &mut Vec<Line<'static>>,
+    text: &str,
+    width: usize,
+    first_prefix: &str,
+    rest_prefix: &str,
+    style: Style,
+) {
+    let prefix_width = first_prefix
+        .chars()
+        .count()
+        .max(rest_prefix.chars().count());
+    let usable = width.saturating_sub(prefix_width).max(8);
+    for (index, part) in wrap_line(text, usable).iter().enumerate() {
+        let prefix = if index == 0 {
+            first_prefix
+        } else {
+            rest_prefix
+        };
+        body.push(Line::from(Span::styled(format!("{prefix}{part}"), style)));
+    }
+}
+
+fn wrap_line(text: &str, width: usize) -> Vec<String> {
+    let width = width.max(8);
+    if text.is_empty() {
+        return vec![String::new()];
+    }
+    if text.chars().count() <= width {
+        return vec![text.to_string()];
+    }
+    let mut lines: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut current_len = 0usize;
+    for word in text.split(' ') {
+        let word_len = word.chars().count();
+        if current_len > 0 && current_len + 1 + word_len > width {
+            lines.push(std::mem::take(&mut current));
+            current_len = 0;
+        }
+        if word_len > width {
+            if current_len > 0 {
+                lines.push(std::mem::take(&mut current));
+                current_len = 0;
+            }
+            let mut chunk = String::new();
+            let mut chunk_len = 0usize;
+            for character in word.chars() {
+                chunk.push(character);
+                chunk_len += 1;
+                if chunk_len == width {
+                    lines.push(std::mem::take(&mut chunk));
+                    chunk_len = 0;
+                }
+            }
+            if !chunk.is_empty() {
+                current_len = chunk_len;
+                current = chunk;
+            }
+            continue;
+        }
+        if current_len > 0 {
+            current.push(' ');
+            current_len += 1;
+        }
+        current.push_str(word);
+        current_len += word_len;
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    lines
 }
 
 fn truncate(text: &str, width: usize) -> String {
@@ -451,5 +811,87 @@ fn truncate(text: &str, width: usize) -> String {
         let mut out: String = text.chars().take(width.saturating_sub(1)).collect();
         out.push('…');
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wraps_text_at_word_boundaries() {
+        let lines = wrap_line("one two three four five", 9);
+        assert_eq!(lines, ["one two", "three", "four five"]);
+    }
+
+    #[test]
+    fn wraps_long_words_and_keeps_every_character() {
+        let text = "abcdefghijklmnopqrstuvwxyz";
+        let lines = wrap_line(text, 8);
+        assert_eq!(lines, ["abcdefgh", "ijklmnop", "qrstuvwx", "yz"]);
+        assert_eq!(lines.concat(), text);
+    }
+
+    #[test]
+    fn leaves_short_text_on_one_line() {
+        assert_eq!(wrap_line("short", 20), ["short"]);
+        assert_eq!(wrap_line("", 20), [""]);
+    }
+
+    #[test]
+    fn confirm_dialog_fits_and_scrolls_in_a_small_terminal() {
+        use crate::app::{App, ConfirmDialog, PendingAction};
+        use crate::repo::Paths;
+        use ratatui::Terminal;
+        use ratatui::backend::TestBackend;
+        use std::path::PathBuf;
+
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let mut app = App::new(
+            tx,
+            Paths {
+                cache_dir: PathBuf::from("/tmp/ppm-cache"),
+                downloads_dir: PathBuf::from("/tmp/ppm-downloads"),
+            },
+            reqwest::Client::new(),
+        );
+        let summary: Vec<String> = (0..80)
+            .map(|index| {
+                format!("package-{index}: a fairly long description that must wrap in the dialog")
+            })
+            .collect();
+        let command = format!("sudo pacman -S --needed --noconfirm {}", "pkg ".repeat(60));
+        app.confirm = Some(ConfirmDialog {
+            title: "Install 80 package(s)".to_string(),
+            summary,
+            commands: vec![command],
+            action: PendingAction::CleanCache,
+            danger: true,
+            needs_sudo: true,
+            scroll: 0,
+        });
+
+        let backend = TestBackend::new(100, 30);
+        let mut terminal = Terminal::new(backend).unwrap();
+        terminal
+            .draw(|frame| crate::ui::draw(frame, &mut app))
+            .unwrap();
+        let buffer = terminal.backend().buffer().clone();
+        let mut text = String::new();
+        for y in 0..buffer.area.height {
+            for x in 0..buffer.area.width {
+                text.push_str(buffer[(x, y)].symbol());
+            }
+            text.push('\n');
+        }
+        assert!(text.contains("CONFIRM"));
+        assert!(text.contains("[Enter] run"));
+        assert!(text.contains("[Esc] cancel"));
+        assert!(text.contains("DANGEROUS"));
+        assert!(
+            text.contains(" of "),
+            "overflowing dialog must show a scroll range"
+        );
+        assert!(text.contains("sudo password requested"));
     }
 }

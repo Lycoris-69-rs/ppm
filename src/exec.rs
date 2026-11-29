@@ -1,17 +1,25 @@
 use std::path::PathBuf;
 use std::process::Stdio;
 
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio_util::sync::CancellationToken;
 
 use crate::event::AppEvent;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Privilege {
+    None,
+    Sudo,
+    Helper,
+}
+
 #[derive(Debug, Clone)]
 pub struct CmdSpec {
     pub program: String,
     pub args: Vec<String>,
+    pub privilege: Privilege,
 }
 
 impl CmdSpec {
@@ -22,6 +30,7 @@ impl CmdSpec {
         Self {
             program: program.into(),
             args: args.into_iter().map(Into::into).collect(),
+            privilege: Privilege::None,
         }
     }
 
@@ -32,31 +41,66 @@ impl CmdSpec {
         let program = program.into();
         let args: Vec<String> = args.into_iter().map(Into::into).collect();
         if is_root() {
-            Self { program, args }
+            Self {
+                program,
+                args,
+                privilege: Privilege::Sudo,
+            }
         } else {
             let mut all = vec!["-n".to_string(), program];
             all.extend(args);
             Self {
                 program: "sudo".to_string(),
                 args: all,
+                privilege: Privilege::Sudo,
             }
         }
     }
 
-    pub fn display(&self) -> String {
-        let mut out = self.program.clone();
-        for arg in &self.args {
-            out.push(' ');
-            if arg.is_empty() || arg.contains([' ', '\'', '"', '$']) {
-                out.push('\'');
-                out.push_str(&arg.replace('\'', "'\\''"));
-                out.push('\'');
-            } else {
-                out.push_str(arg);
-            }
+    pub fn helper(
+        program: impl Into<String>,
+        args: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        Self {
+            program: program.into(),
+            args: args.into_iter().map(Into::into).collect(),
+            privilege: Privilege::Helper,
         }
-        out
     }
+
+    pub fn needs_sudo(&self) -> bool {
+        self.privilege != Privilege::None && !is_root()
+    }
+
+    pub fn display(&self) -> String {
+        render(&self.program, &self.args)
+    }
+
+    pub fn human(&self) -> String {
+        if self.privilege == Privilege::Sudo
+            && self.program == "sudo"
+            && self.args.first().is_some_and(|arg| arg == "-n")
+        {
+            render("sudo", &self.args[1..])
+        } else {
+            self.display()
+        }
+    }
+}
+
+fn render(program: &str, args: &[String]) -> String {
+    let mut out = program.to_string();
+    for arg in args {
+        out.push(' ');
+        if arg.is_empty() || arg.contains([' ', '\'', '"', '$']) {
+            out.push('\'');
+            out.push_str(&arg.replace('\'', "'\\''"));
+            out.push('\'');
+        } else {
+            out.push_str(arg);
+        }
+    }
+    out
 }
 
 pub enum RunOutcome {
@@ -183,6 +227,59 @@ pub async fn capture_query(program: &str, args: &[&str]) -> Result<Captured, Str
     capture(program, args).await
 }
 
+pub async fn sudo_ready() -> bool {
+    matches!(
+        capture("sudo", &["-n", "true"]).await,
+        Ok(captured) if captured.status == 0
+    )
+}
+
+pub async fn sudo_validate(password: &str) -> Result<(), String> {
+    let mut child = Command::new("sudo")
+        .args(["-S", "-p", "", "-v"])
+        .env("LC_ALL", "C")
+        .env("LANG", "C")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|err| format!("could not run sudo: {err}"))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(password.as_bytes()).await;
+        let _ = stdin.write_all(b"\n").await;
+        let _ = stdin.shutdown().await;
+    }
+    let output = child
+        .wait_with_output()
+        .await
+        .map_err(|err| format!("failed to wait for sudo: {err}"))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let mut lines: Vec<&str> = stderr
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .filter(|line| {
+            let lower = line.to_ascii_lowercase();
+            !(lower.contains("password for") || lower.ends_with("password:"))
+        })
+        .collect();
+    if lines.is_empty() {
+        return Err("sudo rejected the password".to_string());
+    }
+    lines.dedup();
+    let message = lines.join(" · ");
+    if message.chars().count() > 400 {
+        let mut truncated: String = message.chars().take(399).collect();
+        truncated.push('…');
+        return Err(truncated);
+    }
+    Err(message)
+}
+
 pub fn is_root() -> bool {
     let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
         return false;
@@ -227,6 +324,25 @@ mod tests {
     fn cmd_display_quotes_arguments() {
         let spec = CmdSpec::new("pacman", ["-S", "--needed", "foo bar"]);
         assert_eq!(spec.display(), "pacman -S --needed 'foo bar'");
+    }
+
+    #[test]
+    fn privileged_commands_expose_human_form_and_privilege() {
+        if is_root() {
+            return;
+        }
+        let spec = CmdSpec::privileged("pacman", ["-S", "--needed", "foo bar"]);
+        assert_eq!(spec.display(), "sudo -n pacman -S --needed 'foo bar'");
+        assert_eq!(spec.human(), "sudo pacman -S --needed 'foo bar'");
+        assert!(spec.needs_sudo());
+
+        let plain = CmdSpec::new("pacman", ["-Q"]);
+        assert!(!plain.needs_sudo());
+        assert_eq!(plain.human(), plain.display());
+
+        let helper = CmdSpec::helper("yay", ["-Sua", "--noconfirm"]);
+        assert!(helper.needs_sudo());
+        assert_eq!(helper.human(), "yay -Sua --noconfirm");
     }
 
     #[test]

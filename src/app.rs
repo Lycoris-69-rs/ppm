@@ -457,6 +457,7 @@ pub enum PendingAction {
     RefreshDatabases,
     FullUpgrade,
     UpdateAur,
+    Download(Vec<(String, Source)>),
 }
 
 #[derive(Debug)]
@@ -466,6 +467,53 @@ pub struct ConfirmDialog {
     pub commands: Vec<String>,
     pub action: PendingAction,
     pub danger: bool,
+    pub needs_sudo: bool,
+    pub scroll: usize,
+}
+
+#[derive(Debug)]
+pub struct RunRequest {
+    pub title: String,
+    pub specs: Vec<CmdSpec>,
+    pub reload: ReloadKind,
+}
+
+#[derive(Debug)]
+pub struct PasswordPrompt {
+    pub title: String,
+    pub input: String,
+    pub error: Option<String>,
+    pub busy: bool,
+    pub attempts: u8,
+    pub run: RunRequest,
+}
+
+impl PasswordPrompt {
+    pub fn new(run: RunRequest) -> Self {
+        Self {
+            title: run.title.clone(),
+            input: String::new(),
+            error: None,
+            busy: false,
+            attempts: 0,
+            run,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct DownloadPicker {
+    pub indices: Vec<usize>,
+    pub selected: usize,
+    pub offset: usize,
+    pub checked: HashSet<String>,
+}
+
+impl DownloadPicker {
+    pub fn current_name<'a>(&self, rows: &'a [Row]) -> Option<&'a str> {
+        let index = self.indices.get(self.selected)?;
+        rows.get(*index).map(|row| row.name.as_str())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -518,6 +566,8 @@ pub struct App {
 
     pub overlay: Option<Operation>,
     pub confirm: Option<ConfirmDialog>,
+    pub password: Option<PasswordPrompt>,
+    pub download_picker: Option<DownloadPicker>,
     pub remove_picker: Option<usize>,
     pub help_visible: bool,
     pub toast: Option<Toast>,
@@ -525,6 +575,9 @@ pub struct App {
     pub system_action_index: usize,
     pub orphans_selected: usize,
     pub remove_mode: RemoveMode,
+
+    pub pending_run: Option<RunRequest>,
+    pub sudo_probe: bool,
 
     pub paths: Paths,
     pub tx: UnboundedSender<AppEvent>,
@@ -554,12 +607,16 @@ impl App {
             },
             overlay: None,
             confirm: None,
+            password: None,
+            download_picker: None,
             remove_picker: None,
             help_visible: false,
             toast: None,
             system_action_index: 0,
             orphans_selected: 0,
             remove_mode: RemoveMode::Standard,
+            pending_run: None,
+            sudo_probe: false,
             paths,
             tx,
             client,
@@ -970,10 +1027,61 @@ impl App {
                     self.toast_error(message);
                 }
             }
+            AppEvent::SudoProbe { ready } => {
+                self.sudo_probe = false;
+                self.set_sudo_ready(ready);
+                let Some(run) = self.pending_run.take() else {
+                    return;
+                };
+                if ready {
+                    self.start_commands(run.title, run.specs, run.reload);
+                } else {
+                    self.password = Some(PasswordPrompt::new(run));
+                }
+                self.dirty = true;
+            }
+            AppEvent::SudoChecked { result } => {
+                self.dirty = true;
+                match result {
+                    Ok(()) => {
+                        self.set_sudo_ready(true);
+                        if let Some(prompt) = self.password.take() {
+                            self.start_commands(
+                                prompt.run.title,
+                                prompt.run.specs,
+                                prompt.run.reload,
+                            );
+                        }
+                    }
+                    Err(error) => {
+                        self.set_sudo_ready(false);
+                        if let Some(mut prompt) = self.password.take() {
+                            prompt.busy = false;
+                            prompt.attempts = prompt.attempts.saturating_add(1);
+                            prompt.input.clear();
+                            prompt.error = Some(error);
+                            if prompt.attempts >= 3 {
+                                let title = prompt.run.title.clone();
+                                self.toast_error(format!(
+                                    "sudo authentication failed — {title} cancelled"
+                                ));
+                            } else {
+                                self.password = Some(prompt);
+                            }
+                        }
+                    }
+                }
+            }
             AppEvent::Toast(text) => self.toast(text),
             AppEvent::LoadError { what, error } => {
                 self.toast_error(format!("{what}: {error}"));
             }
+        }
+    }
+
+    fn set_sudo_ready(&mut self, ready: bool) {
+        if let Some(info) = self.data.system.as_mut() {
+            info.sudo_ready = ready;
         }
     }
 
@@ -1145,6 +1253,10 @@ impl App {
         }
         self.clamp_selection();
         self.sync_info_target();
+        if let Some(picker) = self.download_picker.as_mut() {
+            picker.indices = self.browse.filtered.clone();
+            picker.selected = picker.selected.min(picker.indices.len().saturating_sub(1));
+        }
     }
 
     fn clamp_selection(&mut self) {
@@ -1168,6 +1280,15 @@ impl App {
             return;
         }
 
+        if self.password.is_some() {
+            if let Some(prompt) = self.password.take() {
+                self.handle_password_input(key, prompt);
+            }
+            return;
+        }
+        if self.sudo_probe {
+            return;
+        }
         if self.help_visible {
             self.help_visible = false;
             return;
@@ -1182,6 +1303,10 @@ impl App {
         }
         if self.remove_picker.is_some() {
             self.handle_remove_picker_input(key);
+            return;
+        }
+        if self.download_picker.is_some() {
+            self.handle_download_picker_input(key);
             return;
         }
         if key.code == KeyCode::F(1) {
@@ -1231,16 +1356,173 @@ impl App {
         }
     }
 
-    fn handle_confirm_input(&mut self, key: KeyEvent, dialog: ConfirmDialog) {
+    fn handle_confirm_input(&mut self, key: KeyEvent, mut dialog: ConfirmDialog) {
         match key.code {
             KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
                 self.execute_action(dialog.action);
+                return;
             }
             KeyCode::Esc | KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Char('q') => {
                 self.confirm = None;
+                return;
             }
-            _ => self.confirm = Some(dialog),
+            KeyCode::Up | KeyCode::Char('k') => {
+                dialog.scroll = dialog.scroll.saturating_sub(1);
+            }
+            KeyCode::Down | KeyCode::Char('j') => {
+                dialog.scroll = dialog.scroll.saturating_add(1);
+            }
+            KeyCode::PageUp => dialog.scroll = dialog.scroll.saturating_sub(8),
+            KeyCode::PageDown => dialog.scroll = dialog.scroll.saturating_add(8),
+            KeyCode::Home => dialog.scroll = 0,
+            KeyCode::End => dialog.scroll = usize::MAX / 2,
+            _ => {}
         }
+        self.confirm = Some(dialog);
+    }
+
+    fn handle_password_input(&mut self, key: KeyEvent, mut prompt: PasswordPrompt) {
+        if prompt.busy {
+            if key.code == KeyCode::Esc {
+                self.password = None;
+                self.pending_run = None;
+                self.toast("Password prompt cancelled");
+            } else {
+                self.password = Some(prompt);
+            }
+            return;
+        }
+        match key.code {
+            KeyCode::Enter => {
+                if prompt.input.is_empty() {
+                    prompt.error = Some("Enter your account password".to_string());
+                    self.password = Some(prompt);
+                    return;
+                }
+                let password = std::mem::take(&mut prompt.input);
+                prompt.error = None;
+                prompt.busy = true;
+                self.password = Some(prompt);
+                let tx = self.tx.clone();
+                tokio::spawn(async move {
+                    let result = exec::sudo_validate(&password).await;
+                    drop(password);
+                    let _ = tx.send(AppEvent::SudoChecked { result });
+                });
+            }
+            KeyCode::Esc => {
+                self.password = None;
+                self.pending_run = None;
+                self.toast("Password prompt cancelled");
+            }
+            KeyCode::Backspace => {
+                prompt.input.pop();
+                self.password = Some(prompt);
+            }
+            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                prompt.input.clear();
+                self.password = Some(prompt);
+            }
+            KeyCode::Char(character) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                prompt.input.push(character);
+                prompt.error = None;
+                self.password = Some(prompt);
+            }
+            _ => self.password = Some(prompt),
+        }
+    }
+
+    fn handle_download_picker_input(&mut self, key: KeyEvent) {
+        let Some(mut picker) = self.download_picker.take() else {
+            return;
+        };
+        let len = picker.indices.len();
+        match key.code {
+            KeyCode::Esc | KeyCode::Char('q') => {
+                self.toast("Download cancelled");
+                return;
+            }
+            KeyCode::Up | KeyCode::Char('k') => {
+                picker.selected = picker.selected.saturating_sub(1);
+            }
+            KeyCode::Down | KeyCode::Char('j') => {
+                if len > 0 {
+                    picker.selected = (picker.selected + 1).min(len - 1);
+                }
+            }
+            KeyCode::PageUp => picker.selected = picker.selected.saturating_sub(10),
+            KeyCode::PageDown => {
+                if len > 0 {
+                    picker.selected = (picker.selected + 10).min(len - 1);
+                }
+            }
+            KeyCode::Home => picker.selected = 0,
+            KeyCode::End => picker.selected = len.saturating_sub(1),
+            KeyCode::Char(' ') => {
+                if let Some(index) = picker.indices.get(picker.selected)
+                    && let Some(row) = self.browse.rows.get(*index)
+                {
+                    let name = row.name.clone();
+                    if !picker.checked.remove(&name) {
+                        picker.checked.insert(name);
+                    }
+                }
+            }
+            KeyCode::Char('a') => {
+                for index in &picker.indices {
+                    if let Some(row) = self.browse.rows.get(*index) {
+                        picker.checked.insert(row.name.clone());
+                    }
+                }
+            }
+            KeyCode::Char('c') => picker.checked.clear(),
+            KeyCode::Enter => {
+                let targets: Vec<(String, Source)> = self
+                    .browse
+                    .rows
+                    .iter()
+                    .filter(|row| picker.checked.contains(&row.name))
+                    .map(|row| (row.name.clone(), row.source))
+                    .collect();
+                if targets.is_empty() {
+                    self.toast("Mark at least one package with Space");
+                    self.download_picker = Some(picker);
+                    return;
+                }
+                if targets.len() > 25 {
+                    let names: Vec<String> = targets
+                        .iter()
+                        .map(|(name, source)| {
+                            if *source == Source::Aur {
+                                format!("{name} (AUR)")
+                            } else {
+                                name.clone()
+                            }
+                        })
+                        .collect();
+                    let mut summary = summary_lines(&names);
+                    summary.push(format!(
+                        "Large batch: {} packages will be resolved and saved to {}.",
+                        targets.len(),
+                        self.paths.downloads_dir.display()
+                    ));
+                    self.confirm = Some(ConfirmDialog {
+                        title: format!("Download {} packages", targets.len()),
+                        summary,
+                        commands: Vec::new(),
+                        action: PendingAction::Download(targets),
+                        danger: false,
+                        needs_sudo: false,
+                        scroll: 0,
+                    });
+                    return;
+                }
+                self.start_download(targets);
+                return;
+            }
+            _ => {}
+        }
+        self.download_picker = Some(picker);
     }
 
     fn handle_overlay_input(&mut self, key: KeyEvent) {
@@ -1523,7 +1805,7 @@ impl App {
                     "--noprogressbar",
                 ],
                 &pacman_names,
-                true,
+                BatchKind::Sudo,
             );
         }
         if !aur_names.is_empty() {
@@ -1535,7 +1817,7 @@ impl App {
                 &helper,
                 &["-S", "--needed", "--noconfirm"],
                 &aur_names,
-                false,
+                BatchKind::Helper,
             );
         }
         Ok(specs)
@@ -1554,7 +1836,7 @@ impl App {
                 "--noprogressbar",
             ],
             names,
-            true,
+            BatchKind::Sudo,
         );
         specs
     }
@@ -1581,7 +1863,7 @@ impl App {
                     "--noprogressbar",
                 ],
                 &pacman_names,
-                true,
+                BatchKind::Sudo,
             );
         }
         if !aur_names.is_empty()
@@ -1592,7 +1874,7 @@ impl App {
                 &helper,
                 &["-S", "--needed", "--noconfirm"],
                 &aur_names,
-                false,
+                BatchKind::Helper,
             );
         }
         specs
@@ -1609,7 +1891,7 @@ impl App {
             "pacman",
             &["-U", "--noconfirm", "--color=never", "--noprogressbar"],
             &files,
-            true,
+            BatchKind::Sudo,
         );
         specs
     }
@@ -1661,7 +1943,7 @@ impl App {
             return;
         }
         if !exec::have_sudo() {
-            self.toast_error("sudo is required to remove packages: run `sudo -v` first");
+            self.toast_error("sudo is not available: install sudo or run PPM as root");
             return;
         }
         let index = REMOVE_MODES
@@ -1682,7 +1964,7 @@ impl App {
             return;
         }
         if !exec::have_sudo() {
-            self.toast_error("sudo is required to remove packages: run `sudo -v` first");
+            self.toast_error("sudo is not available: install sudo or run PPM as root");
             return;
         }
         self.remove_mode = mode;
@@ -1738,16 +2020,7 @@ impl App {
     }
 
     fn ask_update_all(&mut self) {
-        let mut specs = Vec::new();
-        if exec::have_sudo() {
-            specs.push(CmdSpec::privileged(
-                "pacman",
-                ["-Syu", "--noconfirm", "--color=never", "--noprogressbar"],
-            ));
-        }
-        if let Some(helper) = exec::aur_helper() {
-            specs.push(CmdSpec::new(helper, ["-Sua", "--noconfirm"]));
-        }
+        let specs = self.upgrade_all_specs();
         if specs.is_empty() {
             self.toast_error("sudo is not available: cannot upgrade the system");
             return;
@@ -1805,12 +2078,33 @@ impl App {
             self.toast("Download is only available on install/update screens");
             return;
         }
-        let targets = self.selected_targets();
-        if targets.is_empty() {
-            self.toast("Select a package first");
+        if self.browse.filtered.is_empty() {
+            self.toast("Nothing to download: no package matches the search");
             return;
         }
-        self.start_download(targets);
+        let mut checked = HashSet::new();
+        for index in &self.browse.filtered {
+            if let Some(row) = self.browse.rows.get(*index)
+                && self.browse.marked.contains(&row.name)
+            {
+                checked.insert(row.name.clone());
+            }
+        }
+        if checked.is_empty()
+            && let Some(row) = self.browse.current()
+        {
+            checked.insert(row.name.clone());
+        }
+        let selected = self
+            .browse
+            .selected
+            .min(self.browse.filtered.len().saturating_sub(1));
+        self.download_picker = Some(DownloadPicker {
+            indices: self.browse.filtered.clone(),
+            selected,
+            offset: self.browse.offset,
+            checked,
+        });
     }
 
     fn ask_remove_orphans(&mut self) {
@@ -1870,7 +2164,7 @@ impl App {
             vec![format!(
                 "Upgrade all foreign packages through {helper} -Sua."
             )],
-            vec![CmdSpec::new(helper, ["-Sua", "--noconfirm"])],
+            vec![CmdSpec::helper(helper, ["-Sua", "--noconfirm"])],
             PendingAction::UpdateAur,
             true,
         );
@@ -1888,121 +2182,140 @@ impl App {
             self.toast_error("Nothing to run");
             return;
         }
-        if !exec::is_root() && !exec::have_sudo() {
+        let needs_sudo = specs.iter().any(CmdSpec::needs_sudo);
+        if needs_sudo && !exec::have_sudo() {
             self.toast_error(
                 "sudo is required for pacman operations: install sudo or run PPM as root",
             );
             return;
         }
         let mut summary = summary;
-        summary.push(
-            "Requires sudo: pacman commands run as `sudo -n ...` (the AUR helper uses sudo internally). Run `sudo -v` first, or start PPM as root."
-                .to_string(),
-        );
-        if let Some(info) = &self.data.system
-            && !info.is_root
-            && info.sudo_available
-            && !info.sudo_ready
-        {
-            summary.push("sudo credentials are not cached right now.".to_string());
+        if needs_sudo {
+            summary.push(
+                "Administrator rights required: PPM will ask for your sudo password before running."
+                    .to_string(),
+            );
         }
-        let commands = specs.iter().map(CmdSpec::display).collect();
+        let commands = specs.iter().map(CmdSpec::human).collect();
         self.confirm = Some(ConfirmDialog {
             title: title.to_string(),
             summary,
             commands,
             action,
             danger,
+            needs_sudo,
+            scroll: 0,
         });
     }
 
+    fn upgrade_all_specs(&self) -> Vec<CmdSpec> {
+        let mut specs = Vec::new();
+        if exec::have_sudo() {
+            specs.push(CmdSpec::privileged(
+                "pacman",
+                ["-Syu", "--noconfirm", "--color=never", "--noprogressbar"],
+            ));
+        }
+        if let Some(helper) = exec::aur_helper() {
+            specs.push(CmdSpec::helper(helper, ["-Sua", "--noconfirm"]));
+        }
+        specs
+    }
+
     fn execute_action(&mut self, action: PendingAction) {
-        match action {
+        if let PendingAction::Download(targets) = action {
+            self.start_download(targets);
+            return;
+        }
+        let run = match action {
             PendingAction::Install(targets) => match self.install_specs(&targets) {
-                Ok(specs) => {
-                    let title = format!("Installing {} package(s)", targets.len());
-                    self.start_commands(title, specs, ReloadKind::All);
-                }
-                Err(err) => self.toast_error(err),
-            },
-            PendingAction::Remove(names, mode) => {
-                let specs = self.remove_specs(&names, mode);
-                self.start_commands(
-                    format!("Removing {} package(s) (-{})", names.len(), mode.flag()),
+                Ok(specs) => RunRequest {
+                    title: format!("Installing {} package(s)", targets.len()),
                     specs,
-                    ReloadKind::All,
-                );
-            }
-            PendingAction::Update(targets) => {
-                let specs = self.update_specs(&targets);
-                self.start_commands("Upgrading packages", specs, ReloadKind::All);
-            }
-            PendingAction::UpdateAll => {
-                let mut specs = Vec::new();
-                if exec::have_sudo() {
-                    specs.push(CmdSpec::privileged(
-                        "pacman",
-                        ["-Syu", "--noconfirm", "--color=never", "--noprogressbar"],
-                    ));
+                    reload: ReloadKind::All,
+                },
+                Err(err) => {
+                    self.toast_error(err);
+                    return;
                 }
-                if let Some(helper) = exec::aur_helper() {
-                    specs.push(CmdSpec::new(helper, ["-Sua", "--noconfirm"]));
-                }
-                self.start_commands("Full system upgrade", specs, ReloadKind::All);
-            }
-            PendingAction::Downgrade(paths) => {
-                let specs = self.downgrade_specs(&paths);
-                self.start_commands("Reinstalling cached packages", specs, ReloadKind::All);
-            }
-            PendingAction::RemoveOrphans(orphans) => {
-                let specs = self.remove_specs(&orphans, RemoveMode::Standard);
-                self.start_commands("Removing orphan packages", specs, ReloadKind::All);
-            }
-            PendingAction::CleanCache => {
-                self.start_commands(
-                    "Cleaning package cache",
-                    vec![CmdSpec::privileged(
-                        "pacman",
-                        ["-Sc", "--noconfirm", "--color=never", "--noprogressbar"],
-                    )],
-                    ReloadKind::All,
-                );
-            }
-            PendingAction::RefreshDatabases => {
-                self.start_commands(
-                    "Refreshing package databases",
-                    vec![CmdSpec::privileged(
-                        "pacman",
-                        ["-Sy", "--noconfirm", "--color=never", "--noprogressbar"],
-                    )],
-                    ReloadKind::All,
-                );
-            }
-            PendingAction::FullUpgrade => {
-                let mut specs = Vec::new();
-                if exec::have_sudo() {
-                    specs.push(CmdSpec::privileged(
-                        "pacman",
-                        ["-Syu", "--noconfirm", "--color=never", "--noprogressbar"],
-                    ));
-                }
-                if let Some(helper) = exec::aur_helper() {
-                    specs.push(CmdSpec::new(helper, ["-Sua", "--noconfirm"]));
-                }
-                self.start_commands("Full system upgrade", specs, ReloadKind::All);
-            }
+            },
+            PendingAction::Remove(names, mode) => RunRequest {
+                title: format!("Removing {} package(s) (-{})", names.len(), mode.flag()),
+                specs: self.remove_specs(&names, mode),
+                reload: ReloadKind::All,
+            },
+            PendingAction::Update(targets) => RunRequest {
+                title: format!("Upgrading {} package(s)", targets.len()),
+                specs: self.update_specs(&targets),
+                reload: ReloadKind::All,
+            },
+            PendingAction::UpdateAll | PendingAction::FullUpgrade => RunRequest {
+                title: "Full system upgrade".to_string(),
+                specs: self.upgrade_all_specs(),
+                reload: ReloadKind::All,
+            },
+            PendingAction::Downgrade(paths) => RunRequest {
+                title: "Reinstalling cached packages".to_string(),
+                specs: self.downgrade_specs(&paths),
+                reload: ReloadKind::All,
+            },
+            PendingAction::RemoveOrphans(orphans) => RunRequest {
+                title: format!("Removing {} orphan(s)", orphans.len()),
+                specs: self.remove_specs(&orphans, RemoveMode::Standard),
+                reload: ReloadKind::All,
+            },
+            PendingAction::CleanCache => RunRequest {
+                title: "Cleaning package cache".to_string(),
+                specs: vec![CmdSpec::privileged(
+                    "pacman",
+                    ["-Sc", "--noconfirm", "--color=never", "--noprogressbar"],
+                )],
+                reload: ReloadKind::All,
+            },
+            PendingAction::RefreshDatabases => RunRequest {
+                title: "Refreshing package databases".to_string(),
+                specs: vec![CmdSpec::privileged(
+                    "pacman",
+                    ["-Sy", "--noconfirm", "--color=never", "--noprogressbar"],
+                )],
+                reload: ReloadKind::All,
+            },
             PendingAction::UpdateAur => {
                 let Some(helper) = exec::aur_helper() else {
                     self.toast_error("no AUR helper found: install yay or paru");
                     return;
                 };
-                self.start_commands(
-                    "Updating AUR packages",
-                    vec![CmdSpec::new(helper, ["-Sua", "--noconfirm"])],
-                    ReloadKind::All,
-                );
+                RunRequest {
+                    title: "Updating AUR packages".to_string(),
+                    specs: vec![CmdSpec::helper(helper, ["-Sua", "--noconfirm"])],
+                    reload: ReloadKind::All,
+                }
             }
+            PendingAction::Download(_) => return,
+        };
+        self.begin_run(run);
+    }
+
+    fn begin_run(&mut self, run: RunRequest) {
+        if run.specs.is_empty() {
+            self.toast_error("Nothing to run");
+            return;
         }
+        if !run.specs.iter().any(CmdSpec::needs_sudo) {
+            self.start_commands(run.title, run.specs, run.reload);
+            return;
+        }
+        if !exec::have_sudo() {
+            self.toast_error("sudo is not available: install sudo or run PPM as root");
+            return;
+        }
+        self.pending_run = Some(run);
+        self.sudo_probe = true;
+        let tx = self.tx.clone();
+        tokio::spawn(async move {
+            let ready = exec::sudo_ready().await;
+            let _ = tx.send(AppEvent::SudoProbe { ready });
+        });
     }
 
     fn start_commands(
@@ -2170,20 +2483,25 @@ impl App {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+enum BatchKind {
+    Sudo,
+    Helper,
+}
+
 fn push_batched(
     specs: &mut Vec<CmdSpec>,
     program: &str,
     base_args: &[&str],
     items: &[String],
-    privileged: bool,
+    kind: BatchKind,
 ) {
     for chunk in items.chunks(100) {
         let mut args: Vec<String> = base_args.iter().map(|arg| arg.to_string()).collect();
         args.extend(chunk.iter().cloned());
-        specs.push(if privileged {
-            CmdSpec::privileged(program, args)
-        } else {
-            CmdSpec::new(program, args)
+        specs.push(match kind {
+            BatchKind::Sudo => CmdSpec::privileged(program, args),
+            BatchKind::Helper => CmdSpec::helper(program, args),
         });
     }
 }
@@ -2325,9 +2643,18 @@ mod tests {
         assert!(!RemoveMode::Standard.is_dangerous());
     }
 
+    fn key(code: KeyCode) -> AppEvent {
+        AppEvent::Input(Event::Key(KeyEvent {
+            code,
+            modifiers: KeyModifiers::NONE,
+            kind: KeyEventKind::Press,
+            state: crossterm::event::KeyEventState::NONE,
+        }))
+    }
+
     #[test]
-    fn confirm_dialog_requires_and_mentions_sudo() {
-        if !exec::have_sudo() {
+    fn confirm_dialog_mentions_sudo_and_password_prompt() {
+        if exec::is_root() || !exec::have_sudo() {
             return;
         }
         let mut app = sample_app();
@@ -2338,14 +2665,144 @@ mod tests {
             PendingAction::CleanCache,
             false,
         );
-        let dialog = app.confirm.expect("confirmation dialog should be open");
+        let dialog = app
+            .confirm
+            .as_ref()
+            .expect("confirmation dialog should be open");
+        assert!(dialog.needs_sudo);
         assert!(
             dialog
                 .summary
                 .iter()
-                .any(|line| line.contains("Requires sudo")),
-            "confirm dialog must mention the sudo requirement"
+                .any(|line| line.contains("Administrator rights")),
+            "confirm dialog must mention the password prompt"
         );
+        assert!(
+            dialog
+                .commands
+                .iter()
+                .all(|command| !command.contains("sudo -n")),
+            "the dialog should show the human command, not sudo -n"
+        );
+        assert!(
+            dialog
+                .commands
+                .iter()
+                .any(|command| command.starts_with("sudo pacman"))
+        );
+    }
+
+    #[test]
+    fn download_picker_preselects_marked_packages() {
+        let mut app = sample_app();
+        app.data.pacman_packages = vec![
+            Package::new("a", "1", Source::Pacman),
+            Package::new("b", "1", Source::Pacman),
+            Package::new("c", "1", Source::Pacman),
+        ];
+        app.rebuild_packages();
+        app.open_browse(BrowseMode::Install);
+        app.browse.marked.insert("a".to_string());
+        app.browse.marked.insert("b".to_string());
+        app.ask_download();
+        let picker = app.download_picker.as_ref().expect("picker should be open");
+        assert_eq!(picker.checked.len(), 2);
+        assert!(picker.checked.contains("a"));
+        assert!(picker.checked.contains("b"));
+        assert!(!picker.checked.contains("c"));
+
+        let position = picker
+            .indices
+            .iter()
+            .position(|index| app.browse.rows[*index].name == "c")
+            .unwrap();
+        app.download_picker.as_mut().unwrap().selected = position;
+        app.handle_event(key(KeyCode::Char(' ')));
+        let picker = app.download_picker.as_ref().unwrap();
+        assert!(picker.checked.contains("c"));
+        assert_eq!(picker.checked.len(), 3);
+
+        app.handle_event(key(KeyCode::Char(' ')));
+        assert_eq!(app.download_picker.as_ref().unwrap().checked.len(), 2);
+    }
+
+    #[test]
+    fn large_download_batches_ask_for_confirmation() {
+        let mut app = sample_app();
+        app.data.pacman_packages = (0..30)
+            .map(|index| Package::new(format!("pkg{index}"), "1", Source::Pacman))
+            .collect();
+        app.rebuild_packages();
+        app.open_browse(BrowseMode::Install);
+        app.ask_download();
+        app.handle_event(key(KeyCode::Char('a')));
+        app.handle_event(key(KeyCode::Enter));
+        let dialog = app
+            .confirm
+            .as_ref()
+            .expect("a large download batch should ask for confirmation");
+        assert!(dialog.title.contains("30"));
+        assert!(dialog.commands.is_empty());
+        assert!(matches!(dialog.action, PendingAction::Download(_)));
+    }
+
+    #[test]
+    fn download_picker_defaults_to_the_current_row() {
+        let mut app = sample_app();
+        app.data.pacman_packages = vec![
+            Package::new("a", "1", Source::Pacman),
+            Package::new("b", "1", Source::Pacman),
+        ];
+        app.rebuild_packages();
+        app.open_browse(BrowseMode::Install);
+        app.browse.selected = 1;
+        app.ask_download();
+        let picker = app.download_picker.as_ref().expect("picker should be open");
+        assert_eq!(picker.checked.len(), 1);
+        assert!(picker.checked.contains("b"));
+    }
+
+    #[test]
+    fn missing_sudo_credentials_open_the_password_prompt() {
+        let mut app = sample_app();
+        app.pending_run = Some(RunRequest {
+            title: "Installing 1 package(s)".to_string(),
+            specs: vec![CmdSpec::privileged("pacman", ["-S", "--needed", "a"])],
+            reload: ReloadKind::All,
+        });
+        app.handle_event(AppEvent::SudoProbe { ready: false });
+        let prompt = app.password.as_ref().expect("password prompt should open");
+        assert_eq!(prompt.title, "Installing 1 package(s)");
+        assert!(prompt.input.is_empty());
+
+        for character in "hunter2".chars() {
+            app.handle_event(key(KeyCode::Char(character)));
+        }
+        assert_eq!(app.password.as_ref().unwrap().input, "hunter2");
+        assert!(!app.password.as_ref().unwrap().error.is_some());
+
+        app.handle_event(key(KeyCode::Esc));
+        assert!(app.password.is_none());
+        assert!(app.pending_run.is_none());
+    }
+
+    #[test]
+    fn cached_sudo_credentials_start_the_operation_without_a_prompt() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let mut app = sample_app();
+        app.pending_run = Some(RunRequest {
+            title: "Sudo probe test".to_string(),
+            specs: vec![CmdSpec::privileged("true", std::iter::empty::<&str>())],
+            reload: ReloadKind::None,
+        });
+        rt.block_on(async {
+            app.handle_event(AppEvent::SudoProbe { ready: true });
+        });
+        assert!(app.password.is_none());
+        assert!(app.overlay.is_some());
     }
 
     #[test]

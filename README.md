@@ -29,7 +29,10 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   sizes, licenses, dependencies, optional dependencies, conflicts, provides,
   packager/build date; for AUR — maintainer, votes, popularity, out-of-date
   date. Metadata is fetched lazily (debounce + cache), so the list stays fast.
-- **Downloads.** `Ctrl+D` downloads the selected/marked packages:
+- **Downloads.** `Ctrl+D` opens a **multi-select download picker** for the
+  current search results: `Space` toggles packages, `a` marks all, `c` clears,
+  and `Enter` downloads the chosen set (anything already marked in the browser
+  is pre-selected):
   - pacman packages via the URL resolved by `pacman -Spdd` (including `file://`
     copies from the package cache);
   - AUR packages as snapshot tarballs
@@ -37,12 +40,13 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   - a progress bar with percent, bytes, speed and file counter; `Esc` cancels
     and removes the `.part` file.
 - **Install and maintenance.** Install / Remove / Update / Downgrade / Clean
-  orphans / Clean cache / System tools — all system changes require sudo and the
-  confirmation dialog says so. Removal asks for the pacman flag to use
-  (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the dangerous `-Rdd`/`-Rddn`).
-  Every mutating command is shown in a confirmation dialog together with its
-  exact command line; command output is streamed into an overlay console; after
-  a successful operation the data is reloaded automatically.
+  orphans / Clean cache / System tools. Every mutating command is shown in a
+  confirmation dialog together with its exact command line; if sudo credentials
+  are not cached yet, PPM asks for the account password in a masked prompt
+  (used once for `sudo -v`, never stored or logged), then streams the command
+  output into an overlay console and reloads the data afterwards. Removal asks
+  for the pacman flag to use (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the
+  dangerous `-Rdd`/`-Rddn`).
 - **AUR.** Packages are built and installed through `yay` or `paru`
   (auto-detected); AUR updates are checked for installed foreign packages.
 - **Monochrome, minimal UI.** No colours and no background fills: text uses the
@@ -62,8 +66,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 | ![Downgrade](screenshots/07-downgrade.png) | ![System tools](screenshots/08-system-tools.png) |
 | ![Orphans](screenshots/09-orphans.png) | ![Cache](screenshots/10-cache.png) |
 | ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
+| ![Download picker](screenshots/13-download-picker.png) | ![Sudo password](screenshots/14-sudo-password.png) |
 
-All 12 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
+All 14 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
 They are rendered on a neutral white canvas — the TUI itself defines neither
 colours nor background and inherits the terminal theme.
 
@@ -94,14 +99,16 @@ Environment variables:
 | `PPM_CACHE_DIR` | `$XDG_CACHE_HOME/ppm` → `~/.cache/ppm` (fallback `./.ppm-cache`) | AUR package list cache |
 | `PPM_DOWNLOADS_DIR` | `./downloads` | where packages are downloaded |
 
-> **A note on sudo.** The TUI never asks for a password: **every** package
-> operation that changes the system (install, remove, update, downgrade, clean)
-> runs as `sudo -n …`, and the confirmation dialog always states this. Before
-> starting, run `sudo -v` in a regular terminal (credentials are cached for the
-> session) or start PPM as root. The System Tools screen shows whether sudo is
-> available and whether its credentials are cached. If sudo is unavailable, the
-> error is shown honestly in the operation console. The AUR helper (`yay`/`paru`)
-> also needs sudo for `pacman -U`. Read-only queries (`pacman -Sl/-Q/-Qu/-Si/-Sp`)
+> **A note on sudo.** Every package operation that changes the system (install,
+> remove, update, downgrade, clean) needs administrator rights. When sudo
+> credentials are not cached, PPM asks for your account password in a masked
+> prompt: the password is passed to `sudo -v` once to validate it and is never
+> stored on disk or printed to the operation log. Commands then run as
+> `sudo -n …`; starting PPM as root needs no password at all. The System Tools
+> screen shows whether sudo is available and whether its credentials are cached.
+> If sudo is unavailable, the error is shown honestly in the operation console.
+> The AUR helper (`yay`/`paru`) also needs sudo for `pacman -U`, so PPM asks for
+> the password before starting it. Read-only queries (`pacman -Sl/-Q/-Qu/-Si/-Sp`)
 > and downloads do not require root.
 
 ## Key bindings
@@ -125,9 +132,26 @@ Environment variables:
 | `Backspace` | delete a character |
 | `Ctrl+U` | clear the search |
 | `Enter` | install / remove / upgrade / reinstall from cache |
-| `Ctrl+D` | **download** the selected packages into `downloads/` |
-| `Space` | mark a package for a batch operation |
+| `Ctrl+D` | open the **download picker** for the current search results |
+| `Space` | mark packages for a batch operation (install/upgrade/download) |
 | `Ctrl+R` | reload data |
+
+### Download picker
+
+`Ctrl+D` opens the picker with the marked packages pre-selected (or the
+highlighted one when nothing is marked). It lists the current search results
+only, so type a search first to narrow the set.
+
+| Key | Action |
+|---|---|
+| `↑`/`↓`, `j`/`k`, `PgUp`/`PgDn`, `Home`/`End` | move |
+| `Space` | select / unselect the highlighted package |
+| `a` | select every listed package |
+| `c` | clear the selection |
+| `Enter` | download all selected packages into `downloads/` |
+| `Esc` | cancel |
+
+Batches larger than 25 packages ask for a final confirmation before they start.
 
 ### Maintenance screens
 
@@ -141,8 +165,8 @@ Environment variables:
 
 ### Removal modes
 
-Pressing `Enter` on the Remove screen opens a picker (the removal command always
-runs through `sudo -n`; run `sudo -v` first or start PPM as root):
+Pressing `Enter` on the Remove screen opens a picker (PPM asks for the sudo
+password when needed):
 
 | # | pacman flag | Meaning |
 |---|---|---|
@@ -170,12 +194,13 @@ Pick with `1`–`7` or `↑`/`↓`, then confirm in the usual dialog.
 
 All pacman calls run with `LC_ALL=C` for stable parsing. Commands are executed
 without a TTY (`stdin = null`, `kill_on_drop`), so the TUI cannot hang on an
-interactive question; confirmations are asked by PPM itself.
+interactive question; confirmations and the sudo password are asked by PPM
+itself. The password is written to `sudo -S` through a pipe, never to argv.
 
 ## Tests and checks
 
 ```bash
-cargo test                 # 23 unit tests: parsers, vercmp vs the system vercmp, filtering, app state
+cargo test                 # 36 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt
 cargo clippy --all-targets # clean
 cargo fmt --check          # formatting
 ```
@@ -188,7 +213,7 @@ src/
   app.rs          state, screens, actions, confirmations, data loading
   event.rs        background task events
   model.rs        packages, statuses, PkgInfo, vercmp port, formatting
-  exec.rs         external command execution, log streaming, sudo/helper detection
+  exec.rs         command execution, log streaming, sudo password validation
   download.rs     HTTP/file downloads with progress and cancellation
   snapshot.rs     headless screen rendering to txt/html
   repo/

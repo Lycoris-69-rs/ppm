@@ -249,7 +249,7 @@ fn draw_system_info(frame: &mut Frame, app: &App, area: Rect) {
             } else if info.sudo_ready {
                 "available (credentials cached)"
             } else {
-                "password required — run `sudo -v` first"
+                "PPM asks for the password when needed"
             };
             lines.push(kv("sudo", sudo_state));
             lines.push(kv(

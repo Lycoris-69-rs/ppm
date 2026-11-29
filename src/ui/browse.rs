@@ -38,7 +38,10 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
 
     let hints = footer_hints(mode_hints(app.browse.mode));
     let extra = if !app.browse.marked.is_empty() {
-        Some(format!("{} marked", app.browse.marked.len()))
+        Some(format!(
+            "{} marked · ^D downloads them",
+            app.browse.marked.len()
+        ))
     } else if app.browse.mode == BrowseMode::Remove {
         Some(format!("removal mode: -{}", app.remove_mode.flag()))
     } else {
@@ -278,22 +281,23 @@ fn row_line(app: &App, row: &Row, selected: bool, marked: bool, width: u16) -> L
         Status::NotInstalled => Style::default(),
         Status::Unknown => Style::default(),
     };
-    let marker = if selected {
-        Span::styled("▸", Style::default())
-    } else if marked {
-        Span::styled("●", Style::default())
-    } else {
-        Span::styled(" ", Style::default())
-    };
-    let name_width = width as usize - 1 - TAG_WIDTH - VERSION_WIDTH - STATE_WIDTH - 2;
+    let selection = if selected { "▸" } else { " " };
+    let mark = if marked { "●" } else { " " };
+    let name_width = (width as usize)
+        .saturating_sub(TAG_WIDTH + VERSION_WIDTH + STATE_WIDTH + 4)
+        .max(8);
     let name = fit_left(&row.name, name_width.saturating_sub(1).max(4));
     let mut line = Line::from(vec![
-        marker,
         Span::styled(
-            format!(
-                " {name:<width$}",
-                width = name_width.saturating_sub(1).max(4)
-            ),
+            format!("{selection}{mark} "),
+            if selected {
+                Style::default().add_modifier(Modifier::BOLD)
+            } else {
+                Style::default()
+            },
+        ),
+        Span::styled(
+            format!("{name:<name_width$}"),
             if selected {
                 name_style.add_modifier(Modifier::BOLD)
             } else {
@@ -324,15 +328,14 @@ fn column_line(
     width: u16,
     style: Style,
 ) -> Line<'static> {
-    let name_width = width as usize - 1 - TAG_WIDTH - VERSION_WIDTH - STATE_WIDTH - 2;
+    let name_width = (width as usize)
+        .saturating_sub(TAG_WIDTH + VERSION_WIDTH + STATE_WIDTH + 4)
+        .max(8);
     let tag = tag.unwrap_or("   ");
     Line::from(vec![
-        Span::styled(" ", style),
+        Span::styled("   ", style),
         Span::styled(
-            format!(
-                "{name:<width$}",
-                width = name_width.saturating_sub(1).max(4)
-            ),
+            format!("{name:<name_width$}"),
             style.add_modifier(Modifier::BOLD),
         ),
         Span::styled(format!("{tag:<TAG_WIDTH$}"), style),

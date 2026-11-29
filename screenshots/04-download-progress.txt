@@ -1,40 +1,40 @@
-  INSTALL PACKAGES 1 381 shown / 144 469 total
+  INSTALL PACKAGES 1 381 shown / 144 470 total
   > linux▏                                                                                                            1 381 matches
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ╭ PACKAGES · 1 381 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
-│ PACKAGE                                                    VERSION      STATE  ┃│ ● NOT INSTALLED                                │
-│▸ linux                                               7.3.6.arch1-1             ││                                                │
-│  linux-3-finge╔ OPERATION · Downloading 2 package(s) ════════════════════════════════════════════════════════════╗               │
-│  linux-73rc5  ║  ⠹ downloading packages                                                                          ║               │
-│  linux-73rc5-d║  [============>       ] 61%  92.0 MiB / 151.2 MiB  ·  11.0 MiB/s  ·  linux-7.3.6.arch1-1-x86_64. ║               │
-│  linux-73rc5-h║  $ pacman -Spdd --noconfirm linux                                                                ║es             │
-│  linux-73rc6  ║  saved /home/user/ppm-rs/downloads/linux-7.3.6.arch1-1-x86_64.pkg.tar.zst                        ║               │
-│  linux-73rc6-d║                                                                                                  ║               │
-│  linux-73rc6-h║                                                                                                  ║               │
-│  linux-a11y-so║                                                                                                  ║               │
-│  linux-air-com║                                                                                                  ║               │
-│  linux-air-com║                                                                                                  ║m/archlinux/li…│
-│  linux-akulm  ║                                                                                                  ║               │
-│  linux-amd-col║                                                                                                  ║amfs · kmod    │
-│  linux-amd-col║                                                                                                  ║aders and      │
-│  linux-amd-drm║                                                                                                  ║ing modules ·… │
-│  linux-amd-drm║                                                                                                  ║SYNC-MODULE ·… │
-│  linux-amd-drm║                                                                                                  ║ffens (heftig)…│
-│  linux-amd-drm║                                                                                                  ║01 2026        │
-│  linux-amd-drm║                                                                                                  ║               │
-│  linux-amd-drm║                                                                                                  ║               │
-│  linux-amd-git║                                                                                                  ║               │
-│  linux-amd-hea║                                                                                                  ║               │
-│  linux-amd-sta║                                                                                                  ║               │
-│  linux-amd-sta║                                                                                                  ║               │
-│  linux-apfs-rw║                                                                                                  ║               │
-│  linux-apfs-rw║                                                                                                  ║               │
-│  linux-api-hea║                                                                                                  ║               │
-│  linux-arctis-║                                                                                     [Esc] cancel ║               │
-│  linux-arctis-╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
-│  linux-arctis-manager-legacy                     aur             —             ││                                                │
-│  linux-assistant-bin                             aur             —             ││                                                │
-│  linux-ath-dfs                                   aur             —             ││                                                │
+│   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED                                │
+│▸  linux                                               7.3.6.arch1-1            ││                                                │
+│   linux-3-fing╔ OPERATION · Downloading 2 package(s) ════════════════════════════════════════════════════════════╗               │
+│   linux-73rc5 ║  ⠹ downloading packages                                                                          ║               │
+│   linux-73rc5-║  [============>       ] 61%  92.0 MiB / 151.2 MiB  ·  11.0 MiB/s  ·  linux-7.3.6.arch1-1-x86_64. ║               │
+│   linux-73rc5-║  $ pacman -Spdd --noconfirm linux                                                                ║es             │
+│   linux-73rc6 ║  saved /home/user/ppm-rs/downloads/linux-7.3.6.arch1-1-x86_64.pkg.tar.zst                        ║               │
+│   linux-73rc6-║                                                                                                  ║               │
+│   linux-73rc6-║                                                                                                  ║               │
+│   linux-a11y-s║                                                                                                  ║               │
+│   linux-air-co║                                                                                                  ║               │
+│   linux-air-co║                                                                                                  ║m/archlinux/li…│
+│   linux-akulm ║                                                                                                  ║               │
+│   linux-amd-co║                                                                                                  ║amfs · kmod    │
+│   linux-amd-co║                                                                                                  ║aders and      │
+│   linux-amd-dr║                                                                                                  ║ing modules ·… │
+│   linux-amd-dr║                                                                                                  ║SYNC-MODULE ·… │
+│   linux-amd-dr║                                                                                                  ║ffens (heftig)…│
+│   linux-amd-dr║                                                                                                  ║01 2026        │
+│   linux-amd-dr║                                                                                                  ║               │
+│   linux-amd-dr║                                                                                                  ║               │
+│   linux-amd-gi║                                                                                                  ║               │
+│   linux-amd-he║                                                                                                  ║               │
+│   linux-amd-st║                                                                                                  ║               │
+│   linux-amd-st║                                                                                                  ║               │
+│   linux-apfs-r║                                                                                                  ║               │
+│   linux-apfs-r║                                                                                                  ║               │
+│   linux-api-he║                                                                                                  ║               │
+│   linux-arctis║                                                                                     [Esc] cancel ║               │
+│   linux-arctis╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
+│   linux-arctis-manager-legacy                     aur             —            ││                                                │
+│   linux-assistant-bin                             aur             —            ││                                                │
+│   linux-ath-dfs                                   aur             —            ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

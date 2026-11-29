@@ -93,6 +93,9 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     if app.remove_picker.is_some() {
         overlay::draw_remove_picker(frame, app, area);
     }
+    if app.download_picker.is_some() {
+        overlay::draw_download_picker(frame, app, area);
+    }
     if app.help_visible {
         overlay::draw_help(frame, app, area);
     }
@@ -101,6 +104,9 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     }
     if app.overlay.is_some() {
         overlay::draw_operation(frame, app, area);
+    }
+    if app.password.is_some() {
+        overlay::draw_password(frame, app, area);
     }
 }
 

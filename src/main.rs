@@ -70,8 +70,9 @@ KEYS:
     Ctrl+C         quit
 
 NOTES:
-    System changes run through `sudo -n`.  Run `sudo -v` in a terminal first
-    (or start {program} as root) so the password is cached for the session.
+    System changes run through sudo.  PPM asks for your account password in a
+    prompt when sudo credentials are not cached; the password is never stored.
+    Read-only queries and downloads need no root.
     AUR packages are built and installed with yay or paru.
 ",
         program = PROGRAM,
