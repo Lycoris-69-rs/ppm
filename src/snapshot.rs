@@ -221,6 +221,42 @@ pub async fn run(out_dir: &Path) -> Result<()> {
     render(&mut app, out_dir, "14-sudo-password")?;
     app.password = None;
 
+    app.overlay = Some(Operation::new("Installing 1 package(s)"));
+    for (text, error) in [
+        ("$ sudo -n pacman -S --needed --noconfirm 0ad", false),
+        (
+            "error: failed to init transaction (unable to lock database)",
+            true,
+        ),
+        ("error: could not lock database: File exists", true),
+        (
+            "  if you're sure a package manager is not already running,",
+            false,
+        ),
+        ("  you can remove /var/lib/pacman/db.lck", false),
+        ("command exited with code 1", true),
+    ] {
+        app.handle_event(AppEvent::OpLine {
+            text: text.to_string(),
+            error,
+        });
+    }
+    app.current_run = Some(RunRequest {
+        title: "Installing 1 package(s)".to_string(),
+        specs: vec![CmdSpec::privileged(
+            "pacman",
+            ["-S", "--needed", "--noconfirm", "0ad"],
+        )],
+        reload: ReloadKind::All,
+    });
+    app.handle_event(AppEvent::OpDone {
+        ok: false,
+        message: "1 command(s) failed (exit code 1)".to_string(),
+        reload: ReloadKind::All,
+    });
+    render(&mut app, out_dir, "15-pacman-lock")?;
+    app.confirm = None;
+
     println!("snapshots written to {}", out_dir.display());
     Ok(())
 }

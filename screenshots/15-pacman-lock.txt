@@ -1,0 +1,40 @@
+  INSTALL PACKAGES 1 381 shown / 144 470 total
+  > linux                                                                                                             1 381 matches
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+╭ PACKAGES · 1 381 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+│   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED                                │
+│▸  linux                                               7.3.6.arch1-1            ││                                                │
+│   linux-3-fing╔ OPERATION · Installing 1 package(s) ═════════════════════════════════════════════════════════════╗               │
+│   linux-73rc5 ║  × 1 command(s) failed (exit code 1)                                                             ║               │
+│   linux-73rc5-║  $ sudo -n pacman -S --needed --noconfirm 0ad                                                    ║               │
+│   linux-73rc5-║  error: failed to init transaction (unable to lock database)                                     ║es             │
+│   linux-73rc6 ║  error: could not lock database: File exists                                                     ║               │
+│   linux-73rc6-║    if you're sure a package manager is not already running,                                      ║               │
+│   linux-73rc6-║    you can remove /var/lib/pacman/db.lck                                                         ║               │
+│   linux-a1╔ CONFIRM ═════════════════════════════════════════════════════════════════════════════════════════════════╗           │
+│   linux-ai║ Pacman database is locked                                                                                ║           │
+│   linux-ai║                                                                                                          ║chlinux/li…│
+│   linux-ak║  • `/var/lib/pacman/db.lck` exists, so pacman refused to start.                                          ║           │
+│   linux-am║  • Another package manager (pacman, pamac, yay, paru, octopi…) may still be running, or a previous       ║ · kmod    │
+│   linux-am║    transaction was interrupted.                                                                          ║s and      │
+│   linux-am║  • Removing the lock while another transaction is running can corrupt the package database.              ║modules ·… │
+│   linux-am║  • If no package manager is running, PPM removes the lock and retries “Installing 1 package(s)”.         ║-MODULE ·… │
+│   linux-am║                                                                                                          ║s (heftig)…│
+│   linux-am║ COMMANDS                                                                                                 ║026        │
+│   linux-am║  $ sudo rm -f /var/lib/pacman/db.lck                                                                     ║           │
+│   linux-am║                                                                                                          ║           │
+│   linux-am║ [Enter] run   [Esc] cancel   sudo password requested                                                     ║           │
+│   linux-am╚══════════════════════════════════════════════════════════════════════════════════════════════════════════╝           │
+│   linux-amd-st║                                                                                                  ║               │
+│   linux-amd-st║                                                                                                  ║               │
+│   linux-apfs-r║                                                                                                  ║               │
+│   linux-apfs-r║                                                                                                  ║               │
+│   linux-api-he║                                                                                                  ║               │
+│   linux-arctis║                                                                                    [Enter] close ║               │
+│   linux-arctis╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
+│   linux-arctis-manager-legacy                     aur             —            ││                                                │
+│   linux-assistant-bin                             aur             —            ││                                                │
+│   linux-ath-dfs                                   aur             —            ││                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB

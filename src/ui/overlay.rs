@@ -691,6 +691,10 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
             "on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn; force modes are marked dangerous",
         ),
         (
+            "locked database",
+            "when pacman reports an existing db.lck, PPM offers to remove /var/lib/pacman/db.lck and retry after you confirm that no other package manager is running",
+        ),
+        (
             "flat list",
             "repositories are merged on purpose: only per-package metadata mentions the AUR",
         ),

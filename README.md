@@ -46,7 +46,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   (used once for `sudo -v`, never stored or logged), then streams the command
   output into an overlay console and reloads the data afterwards. Removal asks
   for the pacman flag to use (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the
-  dangerous `-Rdd`/`-Rddn`).
+  dangerous `-Rdd`/`-Rddn`). If pacman fails because the database is locked,
+  PPM notices the `db.lck` error and offers to remove the stale lock file and
+  retry the failed command.
 - **AUR.** Packages are built and installed through `yay` or `paru`
   (auto-detected); AUR updates are checked for installed foreign packages.
 - **Monochrome, minimal UI.** No colours and no background fills: text uses the
@@ -67,8 +69,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 | ![Orphans](screenshots/09-orphans.png) | ![Cache](screenshots/10-cache.png) |
 | ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
 | ![Download picker](screenshots/13-download-picker.png) | ![Sudo password](screenshots/14-sudo-password.png) |
+| ![Locked database](screenshots/15-pacman-lock.png) | |
 
-All 14 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
+All 15 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
 They are rendered on a neutral white canvas — the TUI itself defines neither
 colours nor background and inherits the terminal theme.
 
@@ -180,6 +183,24 @@ password when needed):
 
 Pick with `1`–`7` or `↑`/`↓`, then confirm in the usual dialog.
 
+## Troubleshooting
+
+### `unable to lock database` / `could not lock database: File exists`
+
+Pacman found `/var/lib/pacman/db.lck`. Usually another package manager
+(pacman, pamac, yay, paru, octopi …) is still running, or a previous operation
+was interrupted. After the failed command PPM detects this automatically, shows
+a dialog with the exact lock path and offers to run
+`sudo rm -f /var/lib/pacman/db.lck` and retry the failed operation.
+
+Only confirm after you have made sure no package manager is running: deleting
+the lock while another transaction is active can corrupt the pacman database.
+If you prefer to do it yourself, cancel the dialog and run in a terminal:
+
+```bash
+sudo rm -f /var/lib/pacman/db.lck
+```
+
 ## How it works
 
 | Part | Data source |
@@ -200,7 +221,7 @@ itself. The password is written to `sudo -S` through a pipe, never to argv.
 ## Tests and checks
 
 ```bash
-cargo test                 # 36 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt
+cargo test                 # 39 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery
 cargo clippy --all-targets # clean
 cargo fmt --check          # formatting
 ```

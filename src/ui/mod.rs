@@ -99,11 +99,11 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     if app.help_visible {
         overlay::draw_help(frame, app, area);
     }
-    if app.confirm.is_some() {
-        overlay::draw_confirm(frame, app, area);
-    }
     if app.overlay.is_some() {
         overlay::draw_operation(frame, app, area);
+    }
+    if app.confirm.is_some() {
+        overlay::draw_confirm(frame, app, area);
     }
     if app.password.is_some() {
         overlay::draw_password(frame, app, area);

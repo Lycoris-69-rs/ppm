@@ -458,6 +458,7 @@ pub enum PendingAction {
     FullUpgrade,
     UpdateAur,
     Download(Vec<(String, Source)>),
+    ClearLock,
 }
 
 #[derive(Debug)]
@@ -471,7 +472,7 @@ pub struct ConfirmDialog {
     pub scroll: usize,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct RunRequest {
     pub title: String,
     pub specs: Vec<CmdSpec>,
@@ -578,6 +579,10 @@ pub struct App {
 
     pub pending_run: Option<RunRequest>,
     pub sudo_probe: bool,
+    pub current_run: Option<RunRequest>,
+    pub retry_run: Option<RunRequest>,
+    pub retry_after_lock: Option<RunRequest>,
+    pub lock_error: bool,
 
     pub paths: Paths,
     pub tx: UnboundedSender<AppEvent>,
@@ -617,6 +622,10 @@ impl App {
             remove_mode: RemoveMode::Standard,
             pending_run: None,
             sudo_probe: false,
+            current_run: None,
+            retry_run: None,
+            retry_after_lock: None,
+            lock_error: false,
             paths,
             tx,
             client,
@@ -990,6 +999,9 @@ impl App {
                 self.data.system = Some(info);
             }
             AppEvent::OpLine { text, error } => {
+                if error && is_lock_error(&text) {
+                    self.lock_error = true;
+                }
                 if let Some(operation) = &mut self.overlay {
                     operation.push_line(text, error);
                 }
@@ -1014,6 +1026,8 @@ impl App {
                     operation.result = Some(ok);
                     operation.status = message.clone();
                 }
+                let finished = self.current_run.take();
+                let retry = self.retry_after_lock.take();
                 if ok {
                     match reload {
                         ReloadKind::None => {}
@@ -1025,6 +1039,21 @@ impl App {
                     self.toast(message);
                 } else {
                     self.toast_error(message);
+                }
+                if let Some(retry) = retry {
+                    if ok {
+                        self.begin_run(retry);
+                    } else {
+                        self.toast_error("The pacman lock file could not be removed");
+                    }
+                    return;
+                }
+                let locked = std::mem::take(&mut self.lock_error);
+                if !ok
+                    && locked
+                    && let Some(run) = finished
+                {
+                    self.offer_lock_fix(run);
                 }
             }
             AppEvent::SudoProbe { ready } => {
@@ -1062,6 +1091,7 @@ impl App {
                             prompt.error = Some(error);
                             if prompt.attempts >= 3 {
                                 let title = prompt.run.title.clone();
+                                self.retry_after_lock = None;
                                 self.toast_error(format!(
                                     "sudo authentication failed — {title} cancelled"
                                 ));
@@ -1364,6 +1394,8 @@ impl App {
             }
             KeyCode::Esc | KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Char('q') => {
                 self.confirm = None;
+                self.retry_run = None;
+                self.retry_after_lock = None;
                 return;
             }
             KeyCode::Up | KeyCode::Char('k') => {
@@ -1386,6 +1418,7 @@ impl App {
             if key.code == KeyCode::Esc {
                 self.password = None;
                 self.pending_run = None;
+                self.retry_after_lock = None;
                 self.toast("Password prompt cancelled");
             } else {
                 self.password = Some(prompt);
@@ -1413,6 +1446,7 @@ impl App {
             KeyCode::Esc => {
                 self.password = None;
                 self.pending_run = None;
+                self.retry_after_lock = None;
                 self.toast("Password prompt cancelled");
             }
             KeyCode::Backspace => {
@@ -2291,9 +2325,62 @@ impl App {
                     reload: ReloadKind::All,
                 }
             }
+            PendingAction::ClearLock => {
+                let lock_path = self.lock_path();
+                self.retry_after_lock = self.retry_run.take();
+                self.begin_run(RunRequest {
+                    title: "Removing the pacman lock file".to_string(),
+                    specs: vec![CmdSpec::privileged("rm", ["-f", lock_path.as_str()])],
+                    reload: ReloadKind::None,
+                });
+                return;
+            }
             PendingAction::Download(_) => return,
         };
         self.begin_run(run);
+    }
+
+    fn lock_path(&self) -> String {
+        self.data
+            .system
+            .as_ref()
+            .and_then(|info| info.db_path.as_deref())
+            .map(|db_path| format!("{}/db.lck", db_path.trim_end_matches('/')))
+            .unwrap_or_else(|| "/var/lib/pacman/db.lck".to_string())
+    }
+
+    fn offer_lock_fix(&mut self, run: RunRequest) {
+        let lock_path = self.lock_path();
+        if !exec::have_sudo() && !exec::is_root() {
+            self.toast_error(format!(
+                "pacman database is locked: remove {lock_path} manually with sudo"
+            ));
+            return;
+        }
+        let sudo_pending = !exec::is_root()
+            && !self
+                .data
+                .system
+                .as_ref()
+                .is_some_and(|info| info.sudo_ready);
+        self.retry_run = Some(run.clone());
+        self.confirm = Some(ConfirmDialog {
+            title: "Pacman database is locked".to_string(),
+            summary: vec![
+                format!("`{lock_path}` exists, so pacman refused to start."),
+                "Another package manager (pacman, pamac, yay, paru, octopi…) may still be running, or a previous transaction was interrupted.".to_string(),
+                "Removing the lock while another transaction is running can corrupt the package database.".to_string(),
+                format!(
+                    "If no package manager is running, PPM removes the lock and retries “{}”.",
+                    run.title
+                ),
+            ],
+            commands: vec![format!("sudo rm -f {lock_path}")],
+            action: PendingAction::ClearLock,
+            danger: false,
+            needs_sudo: sudo_pending,
+            scroll: 0,
+        });
     }
 
     fn begin_run(&mut self, run: RunRequest) {
@@ -2328,6 +2415,13 @@ impl App {
             self.toast_error("Nothing to run");
             return;
         }
+        let title = title.into();
+        self.current_run = Some(RunRequest {
+            title: title.clone(),
+            specs: specs.clone(),
+            reload,
+        });
+        self.lock_error = false;
         let mut operation = Operation::new(title);
         operation
             .lines
@@ -2393,6 +2487,7 @@ impl App {
 
     fn start_download(&mut self, targets: Vec<(String, Source)>) {
         let count = targets.len();
+        self.lock_error = false;
         let mut operation = Operation::new(format!("Downloading {count} package(s)"));
         operation.status = "resolving download URLs…".to_string();
         let cancel = operation.cancel.clone();
@@ -2481,6 +2576,14 @@ impl App {
             });
         });
     }
+}
+
+fn is_lock_error(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.contains("could not lock database")
+        || lower.contains("unable to lock database")
+        || lower.contains("failed to init transaction")
+        || lower.contains("db.lck")
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -2724,6 +2827,94 @@ mod tests {
 
         app.handle_event(key(KeyCode::Char(' ')));
         assert_eq!(app.download_picker.as_ref().unwrap().checked.len(), 2);
+    }
+
+    #[test]
+    fn locked_database_offers_to_remove_the_lock_and_retry() {
+        if !exec::have_sudo() && !exec::is_root() {
+            return;
+        }
+        let mut app = sample_app();
+        app.data.system = Some(SystemInfo {
+            db_path: Some("/var/lib/pacman/".to_string()),
+            ..Default::default()
+        });
+        app.current_run = Some(RunRequest {
+            title: "Installing 1 package(s)".to_string(),
+            specs: vec![CmdSpec::new("true", std::iter::empty::<&str>())],
+            reload: ReloadKind::None,
+        });
+        app.handle_event(AppEvent::OpLine {
+            text: "error: failed to init transaction (unable to lock database)".to_string(),
+            error: true,
+        });
+        assert!(app.lock_error);
+        app.handle_event(AppEvent::OpDone {
+            ok: false,
+            message: "1 command(s) failed (exit code 1)".to_string(),
+            reload: ReloadKind::None,
+        });
+        let dialog = app
+            .confirm
+            .as_ref()
+            .expect("a locked database should offer a fix");
+        assert!(dialog.title.contains("locked"));
+        assert!(matches!(dialog.action, PendingAction::ClearLock));
+        assert!(
+            dialog
+                .commands
+                .iter()
+                .any(|command| command.contains("db.lck") && command.contains("rm -f"))
+        );
+        assert!(app.retry_run.is_some());
+        assert!(!app.lock_error);
+    }
+
+    #[test]
+    fn unrelated_failures_do_not_offer_the_lock_fix() {
+        let mut app = sample_app();
+        app.current_run = Some(RunRequest {
+            title: "Installing 1 package(s)".to_string(),
+            specs: vec![CmdSpec::new("true", std::iter::empty::<&str>())],
+            reload: ReloadKind::None,
+        });
+        app.handle_event(AppEvent::OpLine {
+            text: "error: target not found: nope".to_string(),
+            error: true,
+        });
+        app.handle_event(AppEvent::OpDone {
+            ok: false,
+            message: "1 command(s) failed (exit code 1)".to_string(),
+            reload: ReloadKind::None,
+        });
+        assert!(app.confirm.is_none());
+        assert!(app.retry_run.is_none());
+    }
+
+    #[test]
+    fn cancelling_the_lock_dialog_drops_the_retry() {
+        if !exec::have_sudo() && !exec::is_root() {
+            return;
+        }
+        let mut app = sample_app();
+        app.current_run = Some(RunRequest {
+            title: "Installing 1 package(s)".to_string(),
+            specs: vec![CmdSpec::new("true", std::iter::empty::<&str>())],
+            reload: ReloadKind::None,
+        });
+        app.handle_event(AppEvent::OpLine {
+            text: "error: could not lock database: File exists".to_string(),
+            error: true,
+        });
+        app.handle_event(AppEvent::OpDone {
+            ok: false,
+            message: "1 command(s) failed (exit code 1)".to_string(),
+            reload: ReloadKind::None,
+        });
+        app.handle_event(key(KeyCode::Esc));
+        assert!(app.confirm.is_none());
+        assert!(app.retry_run.is_none());
+        assert!(app.retry_after_lock.is_none());
     }
 
     #[test]

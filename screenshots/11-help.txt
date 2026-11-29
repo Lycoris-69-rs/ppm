@@ -29,9 +29,9 @@
 │   git-archiv║ before the helper starts                                                                             ║             │
 │   git-archiv║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │
 │   git-assemb║ force modes are marked dangerous                                                                     ║             │
-│   git-auto-s║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
-│   git-autofi║                                                                                                      ║             │
-│   git-autofi║                                                                                                      ║             │
+│   git-auto-s║  locked database when pacman reports an existing db.lck, PPM offers to remove /var/lib/pacman/db.lck ║             │
+│   git-autofi║ and retry after you confirm that no other package manager is running                                 ║             │
+│   git-autofi║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
 │   git-backda║                                                                                                      ║             │
 │   git-backup║                                                                                                      ║             │
 │   git-backup║                                                                                                      ║             │
