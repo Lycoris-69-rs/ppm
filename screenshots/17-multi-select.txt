@@ -1,0 +1,40 @@
+  INSTALL PACKAGES 1 381 shown / 144 470 total
+  > linux                                                                                                             1 381 matches
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+╭ PACKAGES · 1 381 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+│   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED  aur                           │
+│ ● linux                                               7.3.6.arch1-1            ││                                                │
+│ ● linux-3-finger-drag-git                         aur             —            ││Package Information                             │
+│▸  linux-73rc5                                     aur             —            ││⠇ loading package metadata…                     │
+│   linux-73rc5-docs                                aur             —            ││                                                │
+│   linux-73rc5-headers                             aur             —            ││                                                │
+│   linux-73rc6                                     aur             —            ││                                                │
+│   linux-73rc6-docs                                aur             —            ││                                                │
+│   linux-73rc6-headers                             aur             —            ││                                                │
+│   linux-a11y-sound-theme                          aur             —            ││                                                │
+│   linux-air-combat                                aur             —            ││                                                │
+│   linux-air-combat-appimage                       aur             —            ││                                                │
+│   linux-akulm                                     aur             —            ││                                                │
+│   linux-amd-color                                 aur             —            ││                                                │
+│   linux-amd-color-headers                         aur             —            ││                                                │
+│   linux-amd-drm-fixes                             aur             —            ││                                                │
+│   linux-amd-drm-fixes-docs                        aur             —            ││                                                │
+│   linux-amd-drm-fixes-headers                     aur             —            ││                                                │
+│   linux-amd-drm-next                              aur             —            ││                                                │
+│   linux-amd-drm-next-docs                         aur             —            ││                                                │
+│   linux-amd-drm-next-headers                      aur             —            ││                                                │
+│   linux-amd-git                                   aur             —            ││                                                │
+│   linux-amd-headers-git                           aur             —            ││                                                │
+│   linux-amd-staging-drm-next-git                  aur             —            ││                                                │
+│   linux-amd-staging-drm-next-headers-git          aur             —            ││                                                │
+│   linux-apfs-rw-dkms                                     1:0.3.22-1            ││                                                │
+│   linux-apfs-rw-dkms-git                          aur             —            ││                                                │
+│   linux-api-headers                                         1:7.1-1  installed ││                                                │
+│   linux-arctis-manager                            aur             —            ││                                                │
+│   linux-arctis-manager-git                        aur             —            ││                                                │
+│   linux-arctis-manager-legacy                     aur             —            ││                                                │
+│   linux-assistant-bin                             aur             —            ││                                                │
+│   linux-ath-dfs                                   aur             —            ││                                                │
+╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
+ Enter install   ^D download   Tab select   Space mark   ↑↓ move   Type search   Esc back   F1 help
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB                   2 marked · ^D downloads them

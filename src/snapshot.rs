@@ -286,6 +286,15 @@ pub async fn run(out_dir: &Path) -> Result<()> {
     render(&mut app, out_dir, "16-lock-wait")?;
     app.confirm = None;
 
+    back_to_menu(&mut app);
+    app.menu_index = 0;
+    press(&mut app, KeyCode::Enter);
+    type_text(&mut app, "linux");
+    fetch_info(&mut app, &client).await;
+    press(&mut app, KeyCode::Tab);
+    press(&mut app, KeyCode::Tab);
+    render(&mut app, out_dir, "17-multi-select")?;
+
     println!("snapshots written to {}", out_dir.display());
     Ok(())
 }
@@ -417,7 +426,13 @@ fn span_html(symbol: &str, fg: Color, bg: Color, modifier: Modifier) -> String {
     if modifier.contains(Modifier::UNDERLINED) {
         let _ = write!(css, "text-decoration:underline;");
     }
-    if modifier.contains(Modifier::DIM) {
+    if modifier.contains(Modifier::REVERSED) {
+        if modifier.contains(Modifier::DIM) {
+            css.push_str("background:#4a4a4a;color:#f0f0f0;");
+        } else {
+            css.push_str("background:#111111;color:#fafafa;");
+        }
+    } else if modifier.contains(Modifier::DIM) {
         let _ = write!(css, "opacity:0.55;");
     }
     format!("<span style=\"{css}\">{}</span>", escape_html(symbol))

@@ -327,11 +327,15 @@ pub fn draw_download_picker(frame: &mut Frame, app: &App, area: Rect) {
             ui::source_tag(row.source),
             Span::styled(
                 format!(" {version:<14}"),
-                Style::default().add_modifier(Modifier::DIM),
+                if selected {
+                    Style::default()
+                } else {
+                    Style::default().add_modifier(Modifier::DIM)
+                },
             ),
         ]);
         if selected {
-            line = line.style(Style::default().add_modifier(Modifier::BOLD));
+            line = line.style(Style::default().add_modifier(Modifier::BOLD | Modifier::REVERSED));
         }
         lines.push(line);
     }
@@ -434,7 +438,7 @@ pub fn draw_remove_picker(frame: &mut Frame, app: &App, area: Rect) {
             ),
         ]);
         if is_selected {
-            line = line.style(Style::default().add_modifier(Modifier::BOLD));
+            line = line.style(Style::default().add_modifier(Modifier::BOLD | Modifier::REVERSED));
         }
         lines.push(line);
     }
@@ -673,14 +677,10 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         ("type", "filter the flat package list"),
         ("Backspace", "delete a character"),
         ("Ctrl+U", "clear the search field"),
-        (
-            "Ctrl+D",
-            "open the download picker: Space selects several files",
-        ),
-        (
-            "Space",
-            "mark several packages for install/upgrade/download",
-        ),
+        ("Tab", "mark the package and move down (quick multi-select)"),
+        ("Shift+Tab", "mark the package and move up"),
+        ("Space", "toggle the mark without moving the cursor"),
+        ("Ctrl+D", "open the download picker for the marked packages"),
         ("Enter", "install / remove / upgrade / reinstall"),
         ("Ctrl+R", "reload package data"),
     ] {

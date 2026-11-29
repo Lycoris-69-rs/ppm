@@ -307,13 +307,18 @@ fn action_line(action: SystemAction, selected: bool, width: usize) -> Line<'stat
         Style::default()
     };
     let title_width = width.saturating_sub(24).max(16);
+    let description_style = if selected {
+        Style::default()
+    } else {
+        Style::default().add_modifier(Modifier::DIM)
+    };
     let mut line = Line::from(vec![
         Span::styled(marker, Style::default()),
         Span::styled(format!("{title:<title_width$}"), title_style),
-        Span::styled(description, Style::default().add_modifier(Modifier::DIM)),
+        Span::styled(description, description_style),
     ]);
     if selected {
-        line = line.style(Style::default().add_modifier(Modifier::BOLD));
+        line = line.style(Style::default().add_modifier(Modifier::BOLD | Modifier::REVERSED));
     }
     line
 }

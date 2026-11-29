@@ -1514,14 +1514,17 @@ impl App {
             KeyCode::Home => picker.selected = 0,
             KeyCode::End => picker.selected = len.saturating_sub(1),
             KeyCode::Char(' ') => {
-                if let Some(index) = picker.indices.get(picker.selected)
-                    && let Some(row) = self.browse.rows.get(*index)
-                {
-                    let name = row.name.clone();
-                    if !picker.checked.remove(&name) {
-                        picker.checked.insert(name);
-                    }
+                toggle_picker_row(&mut picker, &self.browse.rows);
+            }
+            KeyCode::Tab => {
+                toggle_picker_row(&mut picker, &self.browse.rows);
+                if len > 0 {
+                    picker.selected = (picker.selected + 1).min(len - 1);
                 }
+            }
+            KeyCode::BackTab => {
+                toggle_picker_row(&mut picker, &self.browse.rows);
+                picker.selected = picker.selected.saturating_sub(1);
             }
             KeyCode::Char('a') => {
                 for index in &picker.indices {
@@ -1707,6 +1710,14 @@ impl App {
             KeyCode::Char(' ') => {
                 self.browse.toggle_mark();
                 self.dirty = true;
+            }
+            KeyCode::Tab => {
+                self.browse.toggle_mark();
+                self.move_selection(1);
+            }
+            KeyCode::BackTab => {
+                self.browse.toggle_mark();
+                self.move_selection(-1);
             }
             KeyCode::Backspace => {
                 self.browse.filter.pop();
@@ -2663,6 +2674,17 @@ fn push_batched(
     }
 }
 
+fn toggle_picker_row(picker: &mut DownloadPicker, rows: &[Row]) {
+    if let Some(index) = picker.indices.get(picker.selected)
+        && let Some(row) = rows.get(*index)
+    {
+        let name = row.name.clone();
+        if !picker.checked.remove(&name) {
+            picker.checked.insert(name);
+        }
+    }
+}
+
 fn summary_lines(items: &[String]) -> Vec<String> {
     const MAX: usize = 12;
     let mut lines: Vec<String> = items.iter().take(MAX).cloned().collect();
@@ -2789,6 +2811,52 @@ mod tests {
         app.browse.marked.insert("b".to_string());
         let targets = app.selected_targets();
         assert_eq!(targets.len(), 2);
+    }
+
+    #[test]
+    fn tab_marks_packages_and_advances_the_cursor() {
+        let mut app = sample_app();
+        app.data.pacman_packages = vec![
+            Package::new("a", "1", Source::Pacman),
+            Package::new("b", "1", Source::Pacman),
+            Package::new("c", "1", Source::Pacman),
+        ];
+        app.rebuild_packages();
+        app.open_browse(BrowseMode::Install);
+        assert_eq!(app.browse.selected, 0);
+        app.handle_event(key(KeyCode::Tab));
+        assert!(app.browse.marked.contains("a"));
+        assert_eq!(app.browse.selected, 1);
+        app.handle_event(key(KeyCode::Tab));
+        assert!(app.browse.marked.contains("b"));
+        assert_eq!(app.browse.selected, 2);
+        app.handle_event(key(KeyCode::BackTab));
+        assert!(app.browse.marked.contains("c"));
+        assert_eq!(app.browse.selected, 1);
+        assert_eq!(app.selected_targets().len(), 3);
+    }
+
+    #[test]
+    fn tab_marks_in_the_download_picker_and_advances() {
+        let mut app = sample_app();
+        app.data.pacman_packages = vec![
+            Package::new("a", "1", Source::Pacman),
+            Package::new("b", "1", Source::Pacman),
+            Package::new("c", "1", Source::Pacman),
+        ];
+        app.rebuild_packages();
+        app.open_browse(BrowseMode::Install);
+        app.ask_download();
+        app.download_picker.as_mut().unwrap().checked.clear();
+        app.handle_event(key(KeyCode::Tab));
+        let picker = app.download_picker.as_ref().unwrap();
+        assert!(picker.checked.contains("a"));
+        assert_eq!(picker.selected, 1);
+        app.handle_event(key(KeyCode::Tab));
+        let picker = app.download_picker.as_ref().unwrap();
+        assert!(picker.checked.contains("b"));
+        assert_eq!(picker.checked.len(), 2);
+        assert_eq!(picker.selected, 2);
     }
 
     #[test]

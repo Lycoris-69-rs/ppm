@@ -307,15 +307,23 @@ fn row_line(app: &App, row: &Row, selected: bool, marked: bool, width: u16) -> L
         ui::source_tag(row.source),
         Span::styled(
             format!("{:>VERSION_WIDTH$}", fit_right(&version, VERSION_WIDTH)),
-            Style::default().add_modifier(Modifier::DIM),
+            if selected {
+                Style::default()
+            } else {
+                Style::default().add_modifier(Modifier::DIM)
+            },
         ),
         Span::styled(
             format!(" {:>STATE_WIDTH$}", state_label),
-            Style::default().add_modifier(Modifier::DIM),
+            if selected {
+                Style::default()
+            } else {
+                Style::default().add_modifier(Modifier::DIM)
+            },
         ),
     ]);
     if selected {
-        line = line.style(Style::default().add_modifier(Modifier::BOLD));
+        line = line.style(Style::default().add_modifier(Modifier::BOLD | Modifier::REVERSED));
     }
     line
 }

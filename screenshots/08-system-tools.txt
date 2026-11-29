@@ -11,8 +11,8 @@
 │downloads      : /home/lycoris/ppm-rs/downloads            ││                                                                     │
 │                                                           ││                                                                     │
 │packages       : 144 470                                   ││                                                                     │
-│installed      : 1 456                                     ││                                                                     │
-│updates        : 19                                        ││                                                                     │
+│installed      : 1 455                                     ││                                                                     │
+│updates        : 18                                        ││                                                                     │
 │cache size     : 14.4 GiB                                  ││                                                                     │
 │                                                           ││                                                                     │
 │                                                           ││                                                                     │
@@ -37,4 +37,4 @@
 │                                                           ││                                                                     │
 ╰───────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
  ↑↓ choose   Enter run action   Esc back
- pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB

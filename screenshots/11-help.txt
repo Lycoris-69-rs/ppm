@@ -15,26 +15,26 @@
 │   git-annex ║  type         filter the flat package list                                                           ║             │
 │   git-annex-║  Backspace    delete a character                                                                     ║             │
 │   git-annex-║  Ctrl+U       clear the search field                                                                 ║/            │
-│   git-annex-║  Ctrl+D       open the download picker: Space selects several files                                  ║             │
-│   git-annex-║  Space        mark several packages for install/upgrade/download                                     ║ · perl-error│
-│   git-annex-║  Enter        install / remove / upgrade / reinstall                                                 ║openssl ·…   │
-│   git-annex-║  Ctrl+R       reload package data                                                                    ║ upstream zsh│
-│   git-annex-║                                                                                                      ║tk and git…  │
+│   git-annex-║  Tab          mark the package and move down (quick multi-select)                                    ║             │
+│   git-annex-║  Shift+Tab    mark the package and move up                                                           ║ · perl-error│
+│   git-annex-║  Space        toggle the mark without moving the cursor                                              ║openssl ·…   │
+│   git-annex-║  Ctrl+D       open the download picker for the marked packages                                       ║ upstream zsh│
+│   git-annex-║  Enter        install / remove / upgrade / reinstall                                                 ║tk and git…  │
+│   git-annex-║  Ctrl+R       reload package data                                                                    ║             │
+│   git-annex-║                                                                                                      ║ 2026        │
 │   git-annex-║ NOTES                                                                                                ║             │
-│   git-annex-║  downloads    package tarballs and AUR snapshots are saved to the downloads directory                ║ 2026        │
-│   git-annex-║  sudo         system changes (install/remove/update/downgrade/clean) ask for your sudo password in a ║             │
-│   git-annex-║ secure prompt; the password is used once and never stored or logged; read-only queries and downloads ║             │
-│   git-apprai║ need no root                                                                                         ║             │
-│   git-archae║  AUR          AUR packages are built and installed with yay or paru; PPM asks for the sudo password  ║             │
-│   git-archiv║ before the helper starts                                                                             ║             │
-│   git-archiv║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │
-│   git-assemb║ force modes are marked dangerous                                                                     ║             │
-│   git-auto-s║  locked database when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting  ║             │
-│   git-autofi║ command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package ║             │
-│   git-autofi║ manager is running                                                                                   ║             │
-│   git-backda║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
-│   git-backup║                                                                                                      ║             │
-│   git-backup║                                                                                                      ║             │
+│   git-annex-║  downloads    package tarballs and AUR snapshots are saved to the downloads directory                ║             │
+│   git-apprai║  sudo         system changes (install/remove/update/downgrade/clean) ask for your sudo password in a ║             │
+│   git-archae║ secure prompt; the password is used once and never stored or logged; read-only queries and downloads ║             │
+│   git-archiv║ need no root                                                                                         ║             │
+│   git-archiv║  AUR          AUR packages are built and installed with yay or paru; PPM asks for the sudo password  ║             │
+│   git-assemb║ before the helper starts                                                                             ║             │
+│   git-auto-s║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │
+│   git-autofi║ force modes are marked dangerous                                                                     ║             │
+│   git-autofi║  locked database when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting  ║             │
+│   git-backda║ command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package ║             │
+│   git-backup║ manager is running                                                                                   ║             │
+│   git-backup║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
 ╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯
- Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB
+ Enter install   ^D download   Tab select   Space mark   ↑↓ move   Type search   Esc back   F1 help
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB

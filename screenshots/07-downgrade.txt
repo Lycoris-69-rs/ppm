@@ -1,13 +1,13 @@
-  DOWNGRADE PACKAGES 2 121 shown / 2 121 total
+  DOWNGRADE PACKAGES 2 122 shown / 2 122 total
   > Search cached package versions▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 2 121 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
-│   PACKAGE                                                    VERSION      STATE┃│ ● INSTALLED                                    │
-│▸  0ad                                                    0.28.0-3.1  installed ││                                                │
+╭ PACKAGES · 2 122 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+│   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED                                │
+│▸  0ad                                                    0.28.0-3.1            ││                                                │
 │   0ad-data                                                 0.28.0-1  installed ││Package Information                             │
 │   7zip                                                    26.06-1.1  installed ││Name          : 0ad                             │
 │   7zip                                                    26.04-1.1      newer ││Cached version: 0.28.0-3.1                      │
-│   a52dec                                                  0.8.0-3.1  installed ││Installed     : 0.28.0-3.1                      │
+│   a52dec                                                  0.8.0-3.1  installed ││Installed     : —                               │
 │   aalib                                                 1.4rc5-19.1  installed ││Architecture  : x86_64_v4                       │
 │   abseil-cpp                                         20260817.0-2.1  installed ││File size     : 438 B                           │
 │   accountsservice                                       26.27.3-1.1  installed ││Location      : /var/cache/pacman/pkg/0ad-0.28.0│
@@ -36,5 +36,5 @@
 │   appstream-qt                                            1.2.3-1.1  installed ││                                                │
 │   archlinux-appstream-data                               20261017-1  installed ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
- Enter reinstall cached   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB
+ Enter reinstall cached   Tab select   Space mark   ↑↓ move   Type search   Esc back   F1 help
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB

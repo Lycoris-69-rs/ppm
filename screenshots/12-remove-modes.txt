@@ -1,33 +1,32 @@
-  REMOVE PACKAGES 1 456 shown / 1 456 total
+  REMOVE PACKAGES 1 455 shown / 1 455 total
   > Search installed packages▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 1 456 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+╭ PACKAGES · 1 455 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
 │   PACKAGE                                                    VERSION      STATE┃│ ● INSTALLED                                    │
-│▸  0ad                                                    0.28.0-3.1  installed ││                                                │
-│   0ad-data                                                 0.28.0-1  installed ││Package Information                             │
-│   7zip                                                    26.06-1.1  installed ││⠋ loading package metadata…                     │
-│   a52dec                                                  0.8.0-3.1  installed ││                                                │
+│▸  0ad-data                                                 0.28.0-1  installed ││                                                │
+│   7zip                                                    26.06-1.1  installed ││Package Information                             │
+│   a52dec                                                  0.8.0-3.1  installed ││⠋ loading package metadata…                     │
 │   aalib                                                 1.4rc5-19.1  installed ││                                                │
 │   abseil-cpp                                         20260817.0-2.1  installed ││                                                │
-│   accountsserv╔ REMOVE PACKAGES · REMOVAL MODE ══════════════════════════════════════════════════════════════════╗               │
-│   acl         ║ Choose how pacman should remove the selected package(s):                                         ║               │
-│   ada         ║                                                                                                  ║               │
-│   adw-gtk-them║    1) Full removal (package, deps, configs, and reverse deps)                   -Rnc             ║               │
-│   adwaita-curs║  ▸ 2) Standard removal (package, deps, and configs)                             -Rns             ║               │
-│   adwaita-font║    3) Remove package and configs only                                            -Rn             ║               │
+│   accountsservice                                       26.27.3-1.1  installed ││                                                │
+│   acl         ╔ REMOVE PACKAGES · REMOVAL MODE ══════════════════════════════════════════════════════════════════╗               │
+│   ada         ║ Choose how pacman should remove the selected package(s):                                         ║               │
+│   adw-gtk-them║                                                                                                  ║               │
+│   adwaita-curs║    1) Full removal (package, deps, configs, and reverse deps)                   -Rnc             ║               │
+│   adwaita-font║  ▸ 2) Standard removal (package, deps, and configs)                             -Rns             ║               │
+│   adwaita-icon║    3) Remove package and configs only                                            -Rn             ║               │
 │   adwaita-icon║    4) Remove package and dependencies                                            -Rs             ║               │
-│   adwaita-icon║    5) Remove package only                                                         -R             ║               │
-│   alacritty   ║    6) Force removal ignoring dependencies                                       -Rdd (dangerous) ║               │
-│   alsa-card-pr║    7) Force removal with configs                                               -Rddn (dangerous) ║               │
-│   alsa-firmwar║                                                                                                  ║               │
-│   alsa-lib    ║ Removal needs administrator rights: PPM will ask for your sudo password before running pacman.   ║               │
-│   alsa-plugins║                                                                                                  ║               │
-│   alsa-topolog║  [1-7] quick pick   [↑↓] choose   [Enter] remove   [Esc] cancel                                  ║               │
-│   alsa-ucm-con║                                                                                                  ║               │
+│   alacritty   ║    5) Remove package only                                                         -R             ║               │
+│   alsa-card-pr║    6) Force removal ignoring dependencies                                       -Rdd (dangerous) ║               │
+│   alsa-firmwar║    7) Force removal with configs                                               -Rddn (dangerous) ║               │
+│   alsa-lib    ║                                                                                                  ║               │
+│   alsa-plugins║ Removal needs administrator rights: PPM will ask for your sudo password before running pacman.   ║               │
+│   alsa-topolog║                                                                                                  ║               │
+│   alsa-ucm-con║  [1-7] quick pick   [↑↓] choose   [Enter] remove   [Esc] cancel                                  ║               │
 │   alsa-utils  ║                                                                                                  ║               │
 │   ananicy-cpp ║                                                                                                  ║               │
-│   aom         ╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
-│   appstream                                               1.2.3-1.1  installed ││                                                │
+│   aom         ║                                                                                                  ║               │
+│   appstream   ╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
 │   appstream-qt                                            1.2.3-1.1  installed ││                                                │
 │   archlinux-appstream-data                               20261017-1  installed ││                                                │
 │   archlinux-keyring                                    1:20260909-1  installed ││                                                │
@@ -35,6 +34,7 @@
 │   aribb24                                                 1.0.3-4.1  installed ││                                                │
 │   aribb25                                                 0.2.7-3.1  installed ││                                                │
 │   aseprite                                        aur             —          … ││                                                │
+│   at-spi2-core                                           2.62.2-1.1  installed ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
- Enter removal mode   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB                             removal mode: -Rns
+ Enter removal mode   Tab select   Space mark   ↑↓ move   Type search   Esc back   F1 help
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB                             removal mode: -Rns

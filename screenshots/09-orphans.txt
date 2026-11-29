@@ -1,6 +1,4 @@
- CLEAN ORPHANS  7 orphaned package(s)
-
-
+ CLEAN ORPHANS  11 orphaned package(s)
 
 
 
@@ -15,12 +13,15 @@
 ╭ ORPHANS ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │Packages nothing depends on. Removing them frees disk space:                                                                      │
 │                                                                                                                                  │
+│  ● 0ad-data                                                                                                                      │
+│  ● enet                                                                                                                          │
+│  ● gloox                                                                                                                         │
 │  ● lua54                                                                                                                         │
 │  ● openbsd-netcat                                                                                                                │
 │  ● python-build                                                                                                                  │
 │  ● python-hatchling                                                                                                              │
 │  ● python-installer                                                                                                              │
-│  … and 2 more                                                                                                                    │
+│  … and 3 more                                                                                                                    │
 │                                                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -35,6 +36,5 @@
 
 
 
-
  Enter remove all orphans   r rescan   Esc back
- pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB

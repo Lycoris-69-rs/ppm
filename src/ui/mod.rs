@@ -242,19 +242,23 @@ pub fn mode_hints(mode: BrowseMode) -> Vec<Span<'static>> {
         BrowseMode::Install => {
             hints.extend(key_hint("Enter", "install"));
             hints.extend(key_hint("^D", "download"));
+            hints.extend(key_hint("Tab", "select"));
             hints.extend(key_hint("Space", "mark"));
         }
         BrowseMode::Remove => {
             hints.extend(key_hint("Enter", "removal mode"));
+            hints.extend(key_hint("Tab", "select"));
             hints.extend(key_hint("Space", "mark"));
         }
         BrowseMode::Update => {
             hints.extend(key_hint("Enter", "upgrade"));
             hints.extend(key_hint("^D", "download"));
+            hints.extend(key_hint("Tab", "select"));
             hints.extend(key_hint("Space", "mark"));
         }
         BrowseMode::Downgrade => {
             hints.extend(key_hint("Enter", "reinstall cached"));
+            hints.extend(key_hint("Tab", "select"));
             hints.extend(key_hint("Space", "mark"));
         }
     }

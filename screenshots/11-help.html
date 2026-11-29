@@ -6,7 +6,7 @@ pre{margin:0;padding:20px;white-space:pre;font-family:"CaskaydiaMono Nerd Font",
 <span style="">──────────────╔</span><span style="font-weight:bold;"> HELP </span><span style="">════════════════════════════════════════════════════════════════════════════════════════════════╗──────────────</span>
 <span style="">╭</span><span style="font-weight:bold;"> PACKAGES · 3</span><span style="">║ </span><span style="font-weight:bold;">PPM · Powerful Package Manager</span><span style="">                                                                       ║─────────────╮</span>
 <span style="">│   </span><span style="font-weight:bold;">PACKAGE   </span><span style="">║ Every pacman repository and the AUR in one flat searchable list.                                     ║             │</span>
-<span style="">│</span><span style="font-weight:bold;">▸  git       </span><span style="">║                                                                                                      ║             │</span>
+<span style="">│</span><span style="font-weight:bold;background:#111111;color:#fafafa;">▸  git       </span><span style="">║                                                                                                      ║             │</span>
 <span style="">│   git-absorb║ </span><span style="font-weight:bold;">GLOBAL</span><span style="">                                                                                               ║             │</span>
 <span style="">│   git-ad-git║  ↑ ↓ / j k    move the selection                                                                     ║             │</span>
 <span style="">│   git-add-in║  Enter        select / confirm                                                                       ║             │</span>
@@ -18,27 +18,27 @@ pre{margin:0;padding:20px;white-space:pre;font-family:"CaskaydiaMono Nerd Font",
 <span style="">│   git-annex ║  type         filter the flat package list                                                           ║             │</span>
 <span style="">│   git-annex-║  Backspace    delete a character                                                                     ║             │</span>
 <span style="">│   git-annex-║  Ctrl+U       clear the search field                                                                 ║/            │</span>
-<span style="">│   git-annex-║  Ctrl+D       open the download picker: Space selects several files                                  ║             │</span>
-<span style="">│   git-annex-║  Space        mark several packages for install/upgrade/download                                     ║ · perl-error│</span>
-<span style="">│   git-annex-║  Enter        install / remove / upgrade / reinstall                                                 ║openssl ·…   │</span>
-<span style="">│   git-annex-║  Ctrl+R       reload package data                                                                    ║ upstream zsh│</span>
-<span style="">│   git-annex-║                                                                                                      ║tk and git…  │</span>
+<span style="">│   git-annex-║  Tab          mark the package and move down (quick multi-select)                                    ║             │</span>
+<span style="">│   git-annex-║  Shift+Tab    mark the package and move up                                                           ║ · perl-error│</span>
+<span style="">│   git-annex-║  Space        toggle the mark without moving the cursor                                              ║openssl ·…   │</span>
+<span style="">│   git-annex-║  Ctrl+D       open the download picker for the marked packages                                       ║ upstream zsh│</span>
+<span style="">│   git-annex-║  Enter        install / remove / upgrade / reinstall                                                 ║tk and git…  │</span>
+<span style="">│   git-annex-║  Ctrl+R       reload package data                                                                    ║             │</span>
+<span style="">│   git-annex-║                                                                                                      ║ 2026        │</span>
 <span style="">│   git-annex-║ </span><span style="font-weight:bold;">NOTES</span><span style="">                                                                                                ║             │</span>
-<span style="">│   git-annex-║  downloads    package tarballs and AUR snapshots are saved to the downloads directory                ║ 2026        │</span>
-<span style="">│   git-annex-║  sudo         system changes (install/remove/update/downgrade/clean) ask for your sudo password in a ║             │</span>
-<span style="">│   git-annex-║ secure prompt; the password is used once and never stored or logged; read-only queries and downloads ║             │</span>
-<span style="">│   git-apprai║ need no root                                                                                         ║             │</span>
-<span style="">│   git-archae║  AUR          AUR packages are built and installed with yay or paru; PPM asks for the sudo password  ║             │</span>
-<span style="">│   git-archiv║ before the helper starts                                                                             ║             │</span>
-<span style="">│   git-archiv║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │</span>
-<span style="">│   git-assemb║ force modes are marked dangerous                                                                     ║             │</span>
-<span style="">│   git-auto-s║  locked database when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting  ║             │</span>
-<span style="">│   git-autofi║ command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package ║             │</span>
-<span style="">│   git-autofi║ manager is running                                                                                   ║             │</span>
-<span style="">│   git-backda║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │</span>
-<span style="">│   git-backup║                                                                                                      ║             │</span>
-<span style="">│   git-backup║                                                                                                      ║             │</span>
+<span style="">│   git-annex-║  downloads    package tarballs and AUR snapshots are saved to the downloads directory                ║             │</span>
+<span style="">│   git-apprai║  sudo         system changes (install/remove/update/downgrade/clean) ask for your sudo password in a ║             │</span>
+<span style="">│   git-archae║ secure prompt; the password is used once and never stored or logged; read-only queries and downloads ║             │</span>
+<span style="">│   git-archiv║ need no root                                                                                         ║             │</span>
+<span style="">│   git-archiv║  AUR          AUR packages are built and installed with yay or paru; PPM asks for the sudo password  ║             │</span>
+<span style="">│   git-assemb║ before the helper starts                                                                             ║             │</span>
+<span style="">│   git-auto-s║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │</span>
+<span style="">│   git-autofi║ force modes are marked dangerous                                                                     ║             │</span>
+<span style="">│   git-autofi║  locked database when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting  ║             │</span>
+<span style="">│   git-backda║ command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package ║             │</span>
+<span style="">│   git-backup║ manager is running                                                                                   ║             │</span>
+<span style="">│   git-backup║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │</span>
 <span style="">╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯</span>
-<span style=""> </span><span style="font-weight:bold;">Enter</span><span style=""> install   </span><span style="font-weight:bold;">^D</span><span style=""> download   </span><span style="font-weight:bold;">Space</span><span style=""> mark   </span><span style="font-weight:bold;">↑↓</span><span style=""> move   </span><span style="font-weight:bold;">Type</span><span style=""> search   </span><span style="font-weight:bold;">Esc</span><span style=""> back   </span><span style="font-weight:bold;">F1</span><span style=""> help                                              </span>
-<span style="opacity:0.55;"> pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB</span><span style="">                                                </span>
+<span style=""> </span><span style="font-weight:bold;">Enter</span><span style=""> install   </span><span style="font-weight:bold;">^D</span><span style=""> download   </span><span style="font-weight:bold;">Tab</span><span style=""> select   </span><span style="font-weight:bold;">Space</span><span style=""> mark   </span><span style="font-weight:bold;">↑↓</span><span style=""> move   </span><span style="font-weight:bold;">Type</span><span style=""> search   </span><span style="font-weight:bold;">Esc</span><span style=""> back   </span><span style="font-weight:bold;">F1</span><span style=""> help                                 </span>
+<span style="opacity:0.55;"> pacman 16 612  ·  AUR 128 438  ·  installed 1 455  ·  updates 18  ·  cache 14.4 GiB</span><span style="">                                                </span>
 </pre></body></html>

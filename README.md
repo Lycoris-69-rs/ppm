@@ -25,6 +25,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   missing from the sync databases.
 - **Search.** Filter-as-you-type with ranking: exact match → prefix → substring.
   Each package shows its state: `installed`, `upgrade`, `newer`, `NOT INSTALLED`.
+- **Multi-select.** `Space` toggles the mark, `Tab` marks the package and moves
+  the cursor down (`Shift+Tab` — up), so several packages can be queued at once
+  for install, upgrade, download or removal. Marked rows carry a `●`.
 - **Information pane.** Name, available and installed versions, description,
   sizes, licenses, dependencies, optional dependencies, conflicts, provides,
   packager/build date; for AUR — maintainer, votes, popularity, out-of-date
@@ -55,8 +58,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 - **AUR.** Packages are built and installed through `yay` or `paru`
   (auto-detected); AUR updates are checked for installed foreign packages.
 - **Monochrome, minimal UI.** No colours and no background fills: text uses the
-  terminal's default foreground/background, hierarchy comes from `bold`/`dim`
-  and glyphs only. The terminal theme shows through as-is.
+  terminal's default foreground/background, hierarchy comes from `bold`/`dim`,
+  reverse video and glyphs only. The cursor row is drawn with the terminal's
+  own reverse-video attribute, so the terminal theme shows through as-is.
 - **Fully asynchronous.** All external calls run in tokio tasks, the UI redraws
   at 8 fps and never blocks; data sources arrive as they become ready.
 - **No TTY required.** `ppm-rs --snapshot DIR` renders every screen into
@@ -73,8 +77,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 | ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
 | ![Download picker](screenshots/13-download-picker.png) | ![Sudo password](screenshots/14-sudo-password.png) |
 | ![Locked database](screenshots/15-pacman-lock.png) | ![Waiting for the lock](screenshots/16-lock-wait.png) |
+| ![Multi-select](screenshots/17-multi-select.png) | |
 
-All 16 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
+All 17 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
 They are rendered on a neutral white canvas — the TUI itself defines neither
 colours nor background and inherits the terminal theme.
 
@@ -139,7 +144,8 @@ Environment variables:
 | `Ctrl+U` | clear the search |
 | `Enter` | install / remove / upgrade / reinstall from cache |
 | `Ctrl+D` | open the **download picker** for the current search results |
-| `Space` | mark packages for a batch operation (install/upgrade/download) |
+| `Tab` / `Shift+Tab` | mark the package and move down / up (quick multi-select) |
+| `Space` | toggle the mark without moving the cursor |
 | `Ctrl+R` | reload data |
 
 ### Download picker
@@ -152,6 +158,7 @@ only, so type a search first to narrow the set.
 |---|---|
 | `↑`/`↓`, `j`/`k`, `PgUp`/`PgDn`, `Home`/`End` | move |
 | `Space` | select / unselect the highlighted package |
+| `Tab` / `Shift+Tab` | select and move down / up |
 | `a` | select every listed package |
 | `c` | clear the selection |
 | `Enter` | download all selected packages into `downloads/` |
@@ -233,7 +240,7 @@ While a privileged operation runs, PPM keeps the sudo timestamp alive.
 ## Tests and checks
 
 ```bash
-cargo test                 # 43 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery, process groups
+cargo test                 # 45 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery, process groups, Tab multi-select
 cargo clippy --all-targets # clean
 cargo fmt --check          # formatting
 ```
