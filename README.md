@@ -1,141 +1,176 @@
-# PPM — Powerful Package Manager
+# PPM
 
-A Rust + ratatui TUI for Arch Linux / CachyOS: every package from **all**
-configured pacman repositories and from the **AUR** is merged into a single flat
-list — no repository grouping. Search, inspect metadata, download packages and
-run full pacman operations (install / remove / upgrade / downgrade / clean).
+**Powerful Package Manager** — an interactive terminal UI for **pacman** and the **AUR**.
 
-```
-██████  ██████  ██    ██
-██  ██  ██  ██  ███  ███
-██████  ██████  ██ ██ ██
-██      ██      ██    ██
-██      ██      ██    ██
-```
-*Powerful Package Manager · pacman + AUR in one flat list*
+Every package from all configured pacman repositories and from the AUR is merged
+into one flat, searchable list. Inspect metadata, download packages, and run
+install / remove / upgrade / downgrade / cleanup operations without leaving the
+terminal.
 
-![Main menu](screenshots/01-main-menu.png)
+This is a **Rust** binary. It shells out to `pacman` on your `PATH`, and to
+`yay` or `paru` when an AUR package has to be built. The Cargo package and the
+executable are both called **`ppm`**; the repository is `ppm-rs`.
+
+[![CI](https://github.com/Lycoris-69-rs/ppm-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Lycoris-69-rs/ppm-rs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Lycoris-69-rs/ppm-rs?sort=semver)](https://github.com/Lycoris-69-rs/ppm-rs/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Rust](https://img.shields.io/badge/rust-1.88%2B-orange.svg)
+
+![PPM main menu](screenshots/01-main-menu.png)
 
 ## Features
 
 - **One flat package list.** `pacman -Sl` (core / extra / multilib / cachyos-* …)
   and the complete AUR name list (127,000+ names) are merged, duplicates are
-  collapsed and the result is sorted by name. Repositories are never grouped
-  anywhere; the only trace of origin is a small `aur` tag on packages that are
-  missing from the sync databases.
-- **Search.** Filter-as-you-type with ranking: exact match → prefix → substring.
-  Each package shows its state: `installed`, `upgrade`, `newer`, `NOT INSTALLED`.
-- **Multi-select.** `Space` toggles the mark, `Tab` marks the package and moves
-  the cursor down (`Shift+Tab` — up), so several packages can be queued at once
-  for install, upgrade, download or removal. Marked rows carry a `●`.
-- **Information pane.** Name, available and installed versions, description,
-  sizes, licenses, dependencies, optional dependencies, conflicts, provides,
-  packager/build date; for AUR — maintainer, votes, popularity, out-of-date
-  date. Metadata is fetched lazily (debounce + cache), so the list stays fast.
-- **Downloads.** `Ctrl+D` opens a **multi-select download picker** for the
-  current search results: `Space` toggles packages, `a` marks all, `c` clears,
-  and `Enter` downloads the chosen set (anything already marked in the browser
-  is pre-selected):
-  - pacman packages via the URL resolved by `pacman -Spdd` (including `file://`
-    copies from the package cache);
-  - AUR packages as snapshot tarballs
-    (`aur.archlinux.org/cgit/aur.git/snapshot/<pkg>.tar.gz`);
-  - a progress bar with percent, bytes, speed and file counter; `Esc` cancels
-    and removes the `.part` file.
-- **Install and maintenance.** Install / Remove / Update / Downgrade / Clean
-  orphans / Clean cache / System tools. Every mutating command is shown in a
-  confirmation dialog together with its exact command line; if sudo credentials
-  are not cached yet, PPM asks for the account password in a masked prompt
-  (used once for `sudo -v`, never stored or logged), then streams the command
-  output into an overlay console and reloads the data afterwards. Removal asks
-  for the pacman flag to use (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the
-  dangerous `-Rdd`/`-Rddn`). If pacman fails because the database is locked,
-  PPM notices the `db.lck` error — and stops helpers such as `yay` that wait for
-  the lock forever — then offers to remove the stale lock file and retry the
-  failed command. Long operations show a live spinner, elapsed time and the
-  real program name; `Esc` aborts the whole process tree (SIGINT, then SIGKILL)
-  so no orphaned `pacman`/`sudo` is left running.
-- **AUR.** Packages are built and installed through `yay` or `paru`
-  (auto-detected); AUR updates are checked for installed foreign packages.
-- **Monochrome, minimal UI.** No colours and no background fills: text uses the
-  terminal's default foreground/background, hierarchy comes from `bold`/`dim`,
-  reverse video and glyphs only. The cursor row is drawn with the terminal's
-  own reverse-video attribute, so the terminal theme shows through as-is.
-- **Fully asynchronous.** All external calls run in tokio tasks, the UI redraws
-  at 8 fps and never blocks; data sources arrive as they become ready.
-- **No TTY required.** `ppm-rs --snapshot DIR` renders every screen into
-  `.txt`/`.html` files (this is how the screenshots and visual checks are made).
+  collapsed, and the result is sorted by name. Repositories are never grouped;
+  the only trace of origin is a small `aur` tag on packages that are missing
+  from the sync databases.
+- **Search as you type.** Ranking is exact match → prefix → substring. Each row
+  shows its state: `installed`, `upgrade`, `newer`, or `NOT INSTALLED`.
+- **Multi-select.** `Tab` marks a package and moves down (`Shift+Tab` moves up);
+  `Space` toggles the mark without moving. Queue several packages for install,
+  upgrade, download, or removal in one pass. Marked rows carry a `●`.
+- **Metadata pane.** Name, available and installed versions, description, sizes,
+  licenses, dependencies, optional dependencies, conflicts, provides, packager
+  and build date. AUR packages additionally show maintainer, votes, popularity,
+  and the out-of-date date. Metadata is fetched lazily with a debounce and cache,
+  so the list stays responsive.
+- **Downloads.** `Ctrl+D` opens a multi-select download picker for the current
+  results (`Space` toggle, `a` all, `c` clear, `Enter` download). pacman
+  packages are fetched from the URL resolved by `pacman -Spdd` (including
+  `file://` cache copies); AUR packages are fetched as snapshot tarballs from
+  `aur.archlinux.org`. A progress bar shows percent, bytes, speed, and file
+  count. `Esc` cancels and removes the `.part` file.
+- **Full maintenance workflow.** Install, remove, update, downgrade, clean
+  orphans, clean the package cache, and system tools. Every mutating command is
+  shown with its exact command line in a confirmation dialog before it runs.
+- **Safe sudo handling.** If sudo credentials are not cached, PPM asks for the
+  account password once in a masked prompt and validates it with `sudo -v`. The
+  password is never stored on disk and never written to the operation log.
+  Commands then run as `sudo -n …`; read-only queries and downloads need no root.
+- **Removal modes.** Choose the exact pacman flag: `-R`, `-Rn`, `-Rns`, `-Rnc`,
+  `-Rs`, and the dangerous `-Rdd` / `-Rddn`.
+- **Stale pacman lock recovery.** When pacman reports `db.lck`, PPM explains the
+  problem and offers to remove the stale lock and retry. It also detects `yay`
+  and `paru` waiting forever on `/var/lib/pacman/db.lck`, stops the waiting
+  helper and its children, and opens the same dialog.
+- **Live operation console.** Long operations show a spinner, elapsed time, and
+  the real program name. `Esc` aborts the whole process tree (SIGINT, then
+  SIGKILL), so no orphaned `pacman`, `sudo`, or `makepkg` is left running.
+- **AUR through `yay` / `paru`.** The helper is auto-detected; installed foreign
+  packages are checked for AUR updates.
+- **Monochrome, terminal-native UI.** No colours and no background fills:
+  hierarchy comes from `bold`, `dim`, reverse video, and glyphs. The cursor row
+  uses the terminal's own reverse-video attribute, so your theme shows through.
+- **Fully asynchronous.** External calls run in tokio tasks; the UI redraws at
+  8 fps and never blocks on a subprocess.
+- **Headless snapshots.** `ppm --snapshot DIR` renders every screen to
+  `.txt` / `.html` files without a TTY. This is how the screenshots are made.
 
 ## Screenshots
 
 | | |
 |---|---|
 | ![Package search](screenshots/02-install-search.png) | ![Updates](screenshots/06-updates.png) |
-| ![Confirmation](screenshots/03-confirm.png) | ![Downloading](screenshots/04-download-progress.png) |
-| ![Downgrade](screenshots/07-downgrade.png) | ![System tools](screenshots/08-system-tools.png) |
-| ![Orphans](screenshots/09-orphans.png) | ![Cache](screenshots/10-cache.png) |
-| ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
-| ![Download picker](screenshots/13-download-picker.png) | ![Sudo password](screenshots/14-sudo-password.png) |
-| ![Locked database](screenshots/15-pacman-lock.png) | ![Waiting for the lock](screenshots/16-lock-wait.png) |
-| ![Multi-select](screenshots/17-multi-select.png) | |
+| ![Confirmation](screenshots/03-confirm.png) | ![Download progress](screenshots/04-download-progress.png) |
+| ![Removal modes](screenshots/12-remove-modes.png) | ![Multi-select](screenshots/17-multi-select.png) |
 
-All 17 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
-They are rendered on a neutral white canvas — the TUI itself defines neither
-colours nor background and inherits the terminal theme.
+All 17 screens live in [`screenshots/`](screenshots) as PNG plus text dumps.
+They are rendered on a neutral white canvas; the TUI itself defines neither
+colours nor a background and inherits the terminal theme.
 
-## Build and run
+## Requirements
 
-Requirements: an Arch-based Linux with pacman (CachyOS works great), Rust 1.88+.
-For AUR operations — `yay` or `paru`.
+- **Arch Linux or an Arch-based distribution** (CachyOS, EndeavourOS, Manjaro,
+  …) with `pacman`
+- **`sudo`** for system-changing operations
+- **`yay` or `paru`** on `PATH` for AUR installs and AUR updates
+- **Rust 1.88+** only when building from source
+- A UTF-8 terminal of at least roughly 80×24
 
-```bash
-cargo build --release
-./target/release/ppm-rs
-```
+## Install
 
-The Cargo package and the executable are both called **`ppm-rs`**.
-`cargo install --path .` installs the `ppm-rs` command.
+### Prebuilt binary (recommended)
 
-In this working copy the toolchain is installed locally and excluded from git:
+Download the latest `ppm-linux-x86_64` release asset, verify it, and install it:
 
 ```bash
-source .toolchain/env.sh
-cargo build --release
+curl -fLO https://github.com/Lycoris-69-rs/ppm-rs/releases/latest/download/ppm-linux-x86_64
+curl -fLO https://github.com/Lycoris-69-rs/ppm-rs/releases/latest/download/SHA256SUMS
+sha256sum -c SHA256SUMS
+
+install -Dm755 ppm-linux-x86_64 ~/.local/bin/ppm
+# or system-wide:
+sudo install -Dm755 ppm-linux-x86_64 /usr/local/bin/ppm
 ```
 
-Environment variables:
+Make sure the target directory is on your `PATH`. The asset is built for
+x86_64 Linux on Arch and links against the system glibc.
+
+### With Cargo (from git)
+
+```bash
+cargo install --git https://github.com/Lycoris-69-rs/ppm-rs
+```
+
+This installs the `ppm` command into `~/.cargo/bin`.
+
+### From source
+
+```bash
+git clone https://github.com/Lycoris-69-rs/ppm-rs.git
+cd ppm-rs
+cargo build --release --locked
+install -Dm755 target/release/ppm ~/.local/bin/ppm
+```
+
+### Updating
+
+Replace the binary with the newest release asset, or rebuild from git:
+
+```bash
+cargo install --git https://github.com/Lycoris-69-rs/ppm-rs --force
+```
+
+Check the installed version with `ppm --version`. Updating PPM itself is
+separate from updating the packages it manages.
+
+## Usage
+
+```bash
+ppm                        # start the interactive TUI
+ppm --snapshot DIR         # render every screen to DIR as .txt / .html
+ppm --help                 # list options, environment variables, and keys
+ppm --version              # print the version
+```
+
+PPM needs a real terminal. If stdin or stdout is not a TTY it prints a hint and
+exits; use `--snapshot` for non-interactive rendering.
+
+### Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `PPM_CACHE_DIR` | `$XDG_CACHE_HOME/ppm` → `~/.cache/ppm` (fallback `./.ppm-cache`) | AUR package list cache |
-| `PPM_DOWNLOADS_DIR` | `./downloads` | where packages are downloaded |
+| `PPM_DOWNLOADS_DIR` | `./downloads` | Where packages are downloaded |
 
-> **A note on sudo.** Every package operation that changes the system (install,
-> remove, update, downgrade, clean) needs administrator rights. When sudo
-> credentials are not cached, PPM asks for your account password in a masked
-> prompt: the password is passed to `sudo -v` once to validate it and is never
-> stored on disk or printed to the operation log. Commands then run as
-> `sudo -n …`; starting PPM as root needs no password at all. The System Tools
-> screen shows whether sudo is available and whether its credentials are cached.
-> If sudo is unavailable, the error is shown honestly in the operation console.
-> The AUR helper (`yay`/`paru`) also needs sudo for `pacman -U`, so PPM asks for
-> the password before starting it. Read-only queries (`pacman -Sl/-Q/-Qu/-Si/-Sp`)
-> and downloads do not require root.
+The AUR name list is cached for 6 hours and refreshed automatically. If the
+network is unavailable, PPM falls back to a stale cache and says so.
 
-## Key bindings
+### Controls
 
-### Global
+#### Global
 
 | Key | Action |
 |---|---|
-| `↑`/`↓`, `j`/`k` | move through the menu |
+| `↑` / `↓`, `j` / `k` | move through the menu or list |
 | `Enter` | select / run |
 | `Esc` | go back (in the browser it clears the search first) |
 | `F1` / `?` | help |
 | `R` | reload data (main menu) |
 | `Ctrl+C` | quit |
 
-### Package browser
+#### Package browser
 
 | Key | Action |
 |---|---|
@@ -143,20 +178,20 @@ Environment variables:
 | `Backspace` | delete a character |
 | `Ctrl+U` | clear the search |
 | `Enter` | install / remove / upgrade / reinstall from cache |
-| `Ctrl+D` | open the **download picker** for the current search results |
-| `Tab` / `Shift+Tab` | mark the package and move down / up (quick multi-select) |
+| `Ctrl+D` | open the download picker for the current results |
+| `Tab` / `Shift+Tab` | mark the package and move down / up |
 | `Space` | toggle the mark without moving the cursor |
 | `Ctrl+R` | reload data |
 
-### Download picker
+#### Download picker
 
-`Ctrl+D` opens the picker with the marked packages pre-selected (or the
-highlighted one when nothing is marked). It lists the current search results
-only, so type a search first to narrow the set.
+`Ctrl+D` opens the picker with marked packages pre-selected (or the highlighted
+one when nothing is marked). It lists the current search results only, so type a
+search first to narrow the set.
 
 | Key | Action |
 |---|---|
-| `↑`/`↓`, `j`/`k`, `PgUp`/`PgDn`, `Home`/`End` | move |
+| `↑` / `↓`, `j` / `k`, `PgUp` / `PgDn`, `Home` / `End` | move |
 | `Space` | select / unselect the highlighted package |
 | `Tab` / `Shift+Tab` | select and move down / up |
 | `a` | select every listed package |
@@ -166,7 +201,7 @@ only, so type a search first to narrow the set.
 
 Batches larger than 25 packages ask for a final confirmation before they start.
 
-### Maintenance screens
+#### Maintenance screens
 
 | Screen | Keys |
 |---|---|
@@ -174,9 +209,9 @@ Batches larger than 25 packages ask for a final confirmation before they start.
 | Update / Downgrade | same as the browser (`Enter`, `Space`, `Esc`) |
 | Orphans | `Enter` — remove all orphans, `r` — rescan |
 | Cache | `Enter` — `pacman -Sc`, `r` — rescan the cache |
-| System tools | `↑`/`↓` + `Enter`: refresh DB, full upgrade, update AUR, reload, clear AUR cache |
+| System tools | `↑` / `↓` + `Enter`: refresh DB, full upgrade, update AUR, reload, clear AUR cache |
 
-### Removal modes
+#### Removal modes
 
 Pressing `Enter` on the Remove screen opens a picker (PPM asks for the sudo
 password when needed):
@@ -191,7 +226,22 @@ password when needed):
 | 6 | `-Rdd` | force removal ignoring dependencies — **dangerous** |
 | 7 | `-Rddn` | force removal with configs — **dangerous** |
 
-Pick with `1`–`7` or `↑`/`↓`, then confirm in the usual dialog.
+Pick with `1`–`7` or `↑` / `↓`, then confirm in the usual dialog.
+
+## A note on sudo
+
+Every package operation that changes the system (install, remove, update,
+downgrade, clean) needs administrator rights. When sudo credentials are not
+cached, PPM asks for your account password in a masked prompt: the password is
+passed to `sudo -v` once to validate it and is never stored on disk or printed
+to the operation log. Commands then run as `sudo -n …`; starting PPM as root
+needs no password at all. The System Tools screen shows whether sudo is
+available and whether its credentials are cached. If sudo is unavailable, the
+error is shown honestly in the operation console.
+
+The AUR helper (`yay` / `paru`) also needs sudo for `pacman -U`, so PPM asks for
+the password before starting it. Read-only queries (`pacman -Sl`, `-Q`, `-Qu`,
+`-Si`, `-Sp`) and downloads do not require root.
 
 ## Troubleshooting
 
@@ -200,17 +250,18 @@ Pick with `1`–`7` or `↑`/`↓`, then confirm in the usual dialog.
 Pacman found `/var/lib/pacman/db.lck`. Usually another package manager
 (pacman, pamac, yay, paru, octopi …) is still running, or a previous operation
 was interrupted. After the failed command PPM detects this automatically, shows
-a dialog with the exact lock path and offers to run
+a dialog with the exact lock path, and offers to run
 `sudo rm -f /var/lib/pacman/db.lck` and retry the failed operation.
 
 `yay` and `paru` react differently: they print
 `-> /var/lib/pacman/db.lck is present.` and then wait forever. PPM detects that
-message, stops the waiting helper (together with its `sudo`/`makepkg` children)
-and opens the same lock dialog, so the TUI cannot hang on a stale lock.
+message, stops the waiting helper (together with its `sudo` / `makepkg`
+children), and opens the same lock dialog, so the TUI cannot hang on a stale
+lock.
 
 Only confirm after you have made sure no package manager is running: deleting
 the lock while another transaction is active can corrupt the pacman database.
-If you prefer to do it yourself, cancel the dialog and run in a terminal:
+If you prefer to do it yourself, cancel the dialog and run:
 
 ```bash
 sudo rm -f /var/lib/pacman/db.lck
@@ -225,7 +276,7 @@ sudo rm -f /var/lib/pacman/db.lck
 | download URL | `pacman -Spdd --print-format %n\|%v\|%l\|%s <pkg>` |
 | AUR list | `https://aur.archlinux.org/packages.gz` (6 h cache, stale-cache fallback) |
 | AUR metadata | `https://aur.archlinux.org/rpc/v5/info` in batches of 50 |
-| version comparison | own port of `alpm_pkg_vercmp` (parseEVR + rpmvercmp + final showdown) |
+| version comparison | own port of `alpm_pkg_vercmp` (`parseEVR` + `rpmvercmp` + final showdown) |
 | downloads | `reqwest` + rustls, streaming, progress and cancellation |
 
 All pacman calls run with `LC_ALL=C` for stable parsing. Commands are executed
@@ -237,19 +288,38 @@ tree, and a small `sudo` shim on the children's `PATH` forces `-n` for nested
 sudo calls — a helper can never block on a password prompt and freeze the UI.
 While a privileged operation runs, PPM keeps the sudo timestamp alive.
 
-## Tests and checks
+## Development
 
 ```bash
-cargo test                 # 45 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery, process groups, Tab multi-select
-cargo clippy --all-targets # clean
-cargo fmt --check          # formatting
+cargo build
+cargo run
+cargo test
 ```
 
-## Structure
+Checks used by CI:
+
+```bash
+cargo test --all-targets     # 45 unit tests
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+cargo build --release --locked
+```
+
+The tests cover pacman/AUR parsers, the vercmp port, filtering, app state,
+the download picker, the sudo prompt, `db.lck` recovery, process groups, and
+Tab multi-select.
+
+To regenerate the screenshots after a UI change:
+
+```bash
+cargo run -- --snapshot screenshots
+```
+
+### Project layout
 
 ```
 src/
-  main.rs         terminal, event loop, CLI (--snapshot/--help/--version)
+  main.rs         terminal, event loop, CLI (--snapshot / --help / --version)
   app.rs          state, screens, actions, confirmations, data loading
   event.rs        background task events
   model.rs        packages, statuses, PkgInfo, vercmp port, formatting
@@ -268,16 +338,39 @@ src/
     overlay.rs    confirm / operation console / help
 ```
 
+## Releases and GitHub Actions
+
+- **CI** (`.github/workflows/ci.yml`) runs formatting, clippy, tests, and a
+  locked release build on every push to `main` and on pull requests.
+- **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is pushed.
+  It builds the binary on Ubuntu 22.04, renames it to `ppm-linux-x86_64`,
+  writes `SHA256SUMS`, and attaches both files to a generated GitHub Release.
+
+To cut a release, bump the version in `Cargo.toml`, update `Cargo.lock`, commit,
+then tag and push:
+
+```bash
+git tag -a v0.1.0 -m "PPM 0.1.0"
+git push origin main
+git push origin v0.1.0
+```
+
+The tag must match the version in `Cargo.toml`. The release workflow creates
+the GitHub Release from that tag; no manual asset upload is needed.
+
 ## Limitations
 
 - An AUR "download" is a **source snapshot** (PKGBUILD and files), not a built
-  package; AUR installation goes through `yay`/`paru`.
+  package; AUR installation goes through `yay` / `paru`.
 - AUR updates are only checked for already installed foreign packages.
 - Directly downloaded tarballs are not signature-verified (pacman verifies
-  signatures/integrity when installing); use `pacman`/the helper to install.
+  signatures and integrity when installing); use pacman or the helper to
+  install.
 - "Clean cache" runs `pacman -Sc --noconfirm` without interactive questions.
-- No mirror selection and no manual pacman config editing.
+- No mirror selection and no manual pacman configuration editing.
+- The prebuilt asset targets x86_64 Arch-based systems; other distributions
+  require building from source.
 
 ## License
 
-MIT.
+MIT — see [LICENSE](LICENSE).

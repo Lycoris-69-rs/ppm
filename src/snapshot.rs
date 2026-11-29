@@ -106,8 +106,7 @@ pub async fn run(out_dir: &Path) -> Result<()> {
         error: false,
     });
     app.handle_event(AppEvent::OpLine {
-        text: "saved /home/user/ppm-rs/downloads/linux-7.3.6.arch1-1-x86_64.pkg.tar.zst"
-            .to_string(),
+        text: "saved /home/user/ppm/downloads/linux-7.3.6.arch1-1-x86_64.pkg.tar.zst".to_string(),
         error: false,
     });
     app.handle_event(AppEvent::OpProgress(Progress {

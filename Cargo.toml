@@ -1,13 +1,17 @@
 [package]
-name = "ppm-rs"
+name = "ppm"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "PPM - Powerful Package Manager: a ratatui TUI front-end for pacman and AUR"
+description = "PPM - Powerful Package Manager: a ratatui TUI front-end for pacman and the AUR"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/Lycoris-69-rs/ppm-rs"
+keywords = ["arch", "aur", "pacman", "tui", "package-manager"]
+categories = ["command-line-utilities"]
 
 [[bin]]
-name = "ppm-rs"
+name = "ppm"
 path = "src/main.rs"
 
 [profile.release]

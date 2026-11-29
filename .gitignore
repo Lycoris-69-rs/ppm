@@ -1,5 +1,9 @@
 # Rust build artifacts
 /target/
+# Release artifacts built locally
+/dist/
+/ppm-linux-x86_64
+/SHA256SUMS
 # Local Rust toolchain installed by the dev setup
 /.toolchain/
 # Runtime data
