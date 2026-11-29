@@ -1,0 +1,49 @@
+name: Release notes
+
+on:
+  push:
+    paths:
+      - ".github/release-notes/*.md"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to update"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Update release title and notes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Find the release notes file
+        id: notes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="${{ inputs.tag }}"
+          else
+            file=$(git diff --name-only HEAD^ HEAD -- '.github/release-notes/*.md' | head -n 1)
+            tag=$(basename "$file" .md)
+          fi
+          test -n "$tag"
+          test -f ".github/release-notes/${tag}.md"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "file=.github/release-notes/${tag}.md" >> "$GITHUB_OUTPUT"
+
+      - name: Apply title and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="${{ steps.notes.outputs.file }}"
+          tag="${{ steps.notes.outputs.tag }}"
+          title=$(head -n 1 "$file" | sed 's/^# //')
+          gh release edit "$tag" --title "$title" --notes-file "$file"
+          echo "Updated $tag: $title"

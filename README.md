@@ -345,6 +345,10 @@ src/
 - **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is pushed.
   It builds the binary on Ubuntu 22.04, renames it to `ppm-linux-x86_64`,
   writes `SHA256SUMS`, and attaches both files to a generated GitHub Release.
+- **Release notes** (`.github/workflows/release-notes.yml`) applies
+  `.github/release-notes/<tag>.md` to a published release: the first heading
+  becomes the title and the whole file becomes the body. Push the notes file or
+  run the workflow manually with a tag.
 
 To cut a release, bump the version in `Cargo.toml`, update `Cargo.lock`, commit,
 then tag and push:
@@ -356,7 +360,9 @@ git push origin v0.1.0
 ```
 
 The tag must match the version in `Cargo.toml`. The release workflow creates
-the GitHub Release from that tag; no manual asset upload is needed.
+the GitHub Release from that tag; no manual asset upload is needed. Add a file
+under `.github/release-notes/` and run the release-notes workflow to replace
+the generated changelog with curated notes.
 
 ## Limitations
 
