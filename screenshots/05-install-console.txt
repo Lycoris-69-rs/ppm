@@ -5,7 +5,7 @@
 │   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED                                │
 │▸  linux                                               7.3.6.arch1-1            ││                                                │
 │   linux-3-fing╔ OPERATION · Installing 1 package(s) ═════════════════════════════════════════════════════════════╗               │
-│   linux-73rc5 ║  ✓ done — install: done                                                                          ║               │
+│   linux-73rc5 ║  ✓ done — install: done · 0:00                                                                   ║               │
 │   linux-73rc5-║  $ sudo -n pacman -S --needed --noconfirm linux                                                  ║               │
 │   linux-73rc5-║  resolving dependencies...                                                                       ║es             │
 │   linux-73rc6 ║  looking for conflicting packages...                                                             ║               │
@@ -37,4 +37,4 @@
 │   linux-ath-dfs                                   aur             —            ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB

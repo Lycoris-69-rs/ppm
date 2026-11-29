@@ -422,6 +422,7 @@ pub struct Operation {
     pub running: bool,
     pub result: Option<bool>,
     pub cancel: CancellationToken,
+    pub started: Instant,
 }
 
 impl Operation {
@@ -434,6 +435,7 @@ impl Operation {
             running: true,
             result: None,
             cancel: CancellationToken::new(),
+            started: Instant::now(),
         }
     }
 
@@ -583,6 +585,7 @@ pub struct App {
     pub retry_run: Option<RunRequest>,
     pub retry_after_lock: Option<RunRequest>,
     pub lock_error: bool,
+    pub lock_waited: bool,
 
     pub paths: Paths,
     pub tx: UnboundedSender<AppEvent>,
@@ -597,6 +600,7 @@ pub struct App {
 
 impl App {
     pub fn new(tx: UnboundedSender<AppEvent>, paths: Paths, client: reqwest::Client) -> Self {
+        exec::install_sudo_shim(&paths.cache_dir);
         Self {
             screen: Screen::MainMenu,
             should_quit: false,
@@ -626,6 +630,7 @@ impl App {
             retry_run: None,
             retry_after_lock: None,
             lock_error: false,
+            lock_waited: false,
             paths,
             tx,
             client,
@@ -999,8 +1004,23 @@ impl App {
                 self.data.system = Some(info);
             }
             AppEvent::OpLine { text, error } => {
-                if error && is_lock_error(&text) {
+                if is_lock_error(&text) {
                     self.lock_error = true;
+                }
+                if is_lock_wait(&text)
+                    && self
+                        .overlay
+                        .as_ref()
+                        .is_some_and(|operation| operation.running)
+                {
+                    self.lock_waited = true;
+                    if let Some(operation) = &self.overlay {
+                        operation.cancel.cancel();
+                    }
+                    if let Some(operation) = &mut self.overlay {
+                        operation.status =
+                            "pacman database is locked — stopping the waiting command…".to_string();
+                    }
                 }
                 if let Some(operation) = &mut self.overlay {
                     operation.push_line(text, error);
@@ -1028,6 +1048,8 @@ impl App {
                 }
                 let finished = self.current_run.take();
                 let retry = self.retry_after_lock.take();
+                let locked = std::mem::take(&mut self.lock_error);
+                let waited = std::mem::take(&mut self.lock_waited);
                 if ok {
                     match reload {
                         ReloadKind::None => {}
@@ -1037,7 +1059,7 @@ impl App {
                 }
                 if ok {
                     self.toast(message);
-                } else {
+                } else if !(locked && waited) {
                     self.toast_error(message);
                 }
                 if let Some(retry) = retry {
@@ -1048,12 +1070,11 @@ impl App {
                     }
                     return;
                 }
-                let locked = std::mem::take(&mut self.lock_error);
                 if !ok
                     && locked
                     && let Some(run) = finished
                 {
-                    self.offer_lock_fix(run);
+                    self.offer_lock_fix(run, waited);
                 }
             }
             AppEvent::SudoProbe { ready } => {
@@ -2349,7 +2370,7 @@ impl App {
             .unwrap_or_else(|| "/var/lib/pacman/db.lck".to_string())
     }
 
-    fn offer_lock_fix(&mut self, run: RunRequest) {
+    fn offer_lock_fix(&mut self, run: RunRequest, waited: bool) {
         let lock_path = self.lock_path();
         if !exec::have_sudo() && !exec::is_root() {
             self.toast_error(format!(
@@ -2363,18 +2384,25 @@ impl App {
                 .system
                 .as_ref()
                 .is_some_and(|info| info.sudo_ready);
+        let mut summary = vec![
+            format!("`{lock_path}` exists, so pacman refused to start."),
+            "Another package manager (pacman, pamac, yay, paru, octopi…) may still be running, or a previous transaction was interrupted.".to_string(),
+            "Removing the lock while another transaction is running can corrupt the package database.".to_string(),
+        ];
+        if waited {
+            summary.push(
+                "The package manager was waiting for the lock forever, so PPM stopped it."
+                    .to_string(),
+            );
+        }
+        summary.push(format!(
+            "If no package manager is running, PPM removes the lock and retries “{}”.",
+            run.title
+        ));
         self.retry_run = Some(run.clone());
         self.confirm = Some(ConfirmDialog {
             title: "Pacman database is locked".to_string(),
-            summary: vec![
-                format!("`{lock_path}` exists, so pacman refused to start."),
-                "Another package manager (pacman, pamac, yay, paru, octopi…) may still be running, or a previous transaction was interrupted.".to_string(),
-                "Removing the lock while another transaction is running can corrupt the package database.".to_string(),
-                format!(
-                    "If no package manager is running, PPM removes the lock and retries “{}”.",
-                    run.title
-                ),
-            ],
+            summary,
             commands: vec![format!("sudo rm -f {lock_path}")],
             action: PendingAction::ClearLock,
             danger: false,
@@ -2422,12 +2450,29 @@ impl App {
             reload,
         });
         self.lock_error = false;
+        self.lock_waited = false;
         let mut operation = Operation::new(title);
         operation
             .lines
             .push((format!("running {} command(s)…", specs.len()), false));
         let cancel = operation.cancel.clone();
         self.overlay = Some(operation);
+        if specs.iter().any(CmdSpec::needs_sudo) {
+            let keepalive = cancel.clone();
+            tokio::spawn(async move {
+                let mut interval = tokio::time::interval(Duration::from_secs(240));
+                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+                interval.tick().await;
+                loop {
+                    tokio::select! {
+                        _ = keepalive.cancelled() => break,
+                        _ = interval.tick() => {
+                            let _ = exec::capture("sudo", &["-n", "-v"]).await;
+                        }
+                    }
+                }
+            });
+        }
         let tx = self.tx.clone();
         tokio::spawn(async move {
             let mut last_code = 0;
@@ -2438,7 +2483,7 @@ impl App {
                     text: format!("$ {}", spec.display()),
                     error: false,
                 });
-                let _ = tx.send(AppEvent::OpStatus(format!("running {}", spec.program)));
+                let _ = tx.send(AppEvent::OpStatus(format!("running {}", spec.label())));
                 match exec::run_streamed(spec, &tx, &cancel).await {
                     RunOutcome::Exited(0) => {}
                     RunOutcome::Exited(code) => {
@@ -2477,6 +2522,7 @@ impl App {
                     failures.max(1)
                 )
             };
+            cancel.cancel();
             let _ = tx.send(AppEvent::OpDone {
                 ok,
                 message,
@@ -2488,6 +2534,7 @@ impl App {
     fn start_download(&mut self, targets: Vec<(String, Source)>) {
         let count = targets.len();
         self.lock_error = false;
+        self.lock_waited = false;
         let mut operation = Operation::new(format!("Downloading {count} package(s)"));
         operation.status = "resolving download URLs…".to_string();
         let cancel = operation.cancel.clone();
@@ -2576,6 +2623,13 @@ impl App {
             });
         });
     }
+}
+
+fn is_lock_wait(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.contains("db.lck is present")
+        || lower.contains("another pacman instance")
+        || lower.contains("waiting for the lock")
 }
 
 fn is_lock_error(text: &str) -> bool {
@@ -2868,6 +2922,52 @@ mod tests {
         );
         assert!(app.retry_run.is_some());
         assert!(!app.lock_error);
+    }
+
+    #[test]
+    fn waiting_package_manager_is_stopped_and_offered_a_fix() {
+        if !exec::have_sudo() && !exec::is_root() {
+            return;
+        }
+        let mut app = sample_app();
+        app.data.system = Some(SystemInfo {
+            db_path: Some("/var/lib/pacman".to_string()),
+            ..Default::default()
+        });
+        app.overlay = Some(Operation::new("Installing 1 package(s)"));
+        app.current_run = Some(RunRequest {
+            title: "Installing 1 package(s)".to_string(),
+            specs: vec![CmdSpec::new("true", std::iter::empty::<&str>())],
+            reload: ReloadKind::None,
+        });
+        app.handle_event(AppEvent::OpLine {
+            text: "-> /var/lib/pacman/db.lck is present.".to_string(),
+            error: false,
+        });
+        assert!(app.lock_waited);
+        assert!(
+            app.overlay
+                .as_ref()
+                .is_some_and(|operation| operation.cancel.is_cancelled()),
+            "a command waiting for the lock must be stopped"
+        );
+        app.handle_event(AppEvent::OpDone {
+            ok: false,
+            message: "Cancelled".to_string(),
+            reload: ReloadKind::None,
+        });
+        let dialog = app
+            .confirm
+            .as_ref()
+            .expect("a waiting command should offer the lock fix");
+        assert!(dialog.title.contains("locked"));
+        assert!(
+            dialog
+                .summary
+                .iter()
+                .any(|line| line.contains("stopped it"))
+        );
+        assert!(app.retry_run.is_some());
     }
 
     #[test]

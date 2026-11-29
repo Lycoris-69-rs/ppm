@@ -2,7 +2,7 @@
   ██████  ██████  ██    ██  Powerful Package Manager
   ██  ██  ██  ██  ███  ███  pacman + AUR · every repository merged into one flat list
   ██████  ██████  ██ ██ ██  144 470 packages available
-  ██      ██      ██    ██  1 449 installed  ·  19 updates
+  ██      ██      ██    ██  1 456 installed  ·  19 updates
   ██      ██      ██    ██  downloads: /home/lycoris/ppm-rs/downloads
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -12,8 +12,8 @@
    -  Remove Packages       uninstall packages and their dependencies     │running as root   no                                    │
    ▴  Update Packages       review and apply available upgrades           │sudo              asked on demand by PPM                │
    ▾  Downgrade Packages    restore an older version from the cache       │                                                        │
-   x  Clean Orphans         remove packages nothing depends on            │package cache     12.9 GiB                              │
-   ◫  Clean Package Cache   delete cached package tarballs                │cached versions   2 114                                 │
+   x  Clean Orphans         remove packages nothing depends on            │package cache     14.4 GiB                              │
+   ◫  Clean Package Cache   delete cached package tarballs                │cached versions   2 121                                 │
    ⌂  System Tools          pacman diagnostics and maintenance            │AUR list          128 438 packages                      │
    ⏻  Exit                  leave PPM                                     │                                                        │
                                                                           │TIP                                                     │
@@ -37,4 +37,4 @@
                                                                           │                                                        │
                                                                           ╰────────────────────────────────────────────────────────╯
  ↑↓ move   Enter select   R reload   ? help   q quit
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB                   144 470 packages in one list
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB                   144 470 packages in one list

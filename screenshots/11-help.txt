@@ -29,12 +29,12 @@
 │   git-archiv║ before the helper starts                                                                             ║             │
 │   git-archiv║  remove modes on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn;      ║             │
 │   git-assemb║ force modes are marked dangerous                                                                     ║             │
-│   git-auto-s║  locked database when pacman reports an existing db.lck, PPM offers to remove /var/lib/pacman/db.lck ║             │
-│   git-autofi║ and retry after you confirm that no other package manager is running                                 ║             │
-│   git-autofi║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
-│   git-backda║                                                                                                      ║             │
+│   git-auto-s║  locked database when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting  ║             │
+│   git-autofi║ command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package ║             │
+│   git-autofi║ manager is running                                                                                   ║             │
+│   git-backda║  flat list    repositories are merged on purpose: only per-package metadata mentions the AUR         ║             │
 │   git-backup║                                                                                                      ║             │
 │   git-backup║                                                                                                      ║             │
 ╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB

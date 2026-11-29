@@ -47,8 +47,11 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   output into an overlay console and reloads the data afterwards. Removal asks
   for the pacman flag to use (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the
   dangerous `-Rdd`/`-Rddn`). If pacman fails because the database is locked,
-  PPM notices the `db.lck` error and offers to remove the stale lock file and
-  retry the failed command.
+  PPM notices the `db.lck` error — and stops helpers such as `yay` that wait for
+  the lock forever — then offers to remove the stale lock file and retry the
+  failed command. Long operations show a live spinner, elapsed time and the
+  real program name; `Esc` aborts the whole process tree (SIGINT, then SIGKILL)
+  so no orphaned `pacman`/`sudo` is left running.
 - **AUR.** Packages are built and installed through `yay` or `paru`
   (auto-detected); AUR updates are checked for installed foreign packages.
 - **Monochrome, minimal UI.** No colours and no background fills: text uses the
@@ -69,9 +72,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 | ![Orphans](screenshots/09-orphans.png) | ![Cache](screenshots/10-cache.png) |
 | ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
 | ![Download picker](screenshots/13-download-picker.png) | ![Sudo password](screenshots/14-sudo-password.png) |
-| ![Locked database](screenshots/15-pacman-lock.png) | |
+| ![Locked database](screenshots/15-pacman-lock.png) | ![Waiting for the lock](screenshots/16-lock-wait.png) |
 
-All 15 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
+All 16 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
 They are rendered on a neutral white canvas — the TUI itself defines neither
 colours nor background and inherits the terminal theme.
 
@@ -193,6 +196,11 @@ was interrupted. After the failed command PPM detects this automatically, shows
 a dialog with the exact lock path and offers to run
 `sudo rm -f /var/lib/pacman/db.lck` and retry the failed operation.
 
+`yay` and `paru` react differently: they print
+`-> /var/lib/pacman/db.lck is present.` and then wait forever. PPM detects that
+message, stops the waiting helper (together with its `sudo`/`makepkg` children)
+and opens the same lock dialog, so the TUI cannot hang on a stale lock.
+
 Only confirm after you have made sure no package manager is running: deleting
 the lock while another transaction is active can corrupt the pacman database.
 If you prefer to do it yourself, cancel the dialog and run in a terminal:
@@ -217,11 +225,15 @@ All pacman calls run with `LC_ALL=C` for stable parsing. Commands are executed
 without a TTY (`stdin = null`, `kill_on_drop`), so the TUI cannot hang on an
 interactive question; confirmations and the sudo password are asked by PPM
 itself. The password is written to `sudo -S` through a pipe, never to argv.
+Each command runs in its own process group, so cancellation signals the whole
+tree, and a small `sudo` shim on the children's `PATH` forces `-n` for nested
+sudo calls — a helper can never block on a password prompt and freeze the UI.
+While a privileged operation runs, PPM keeps the sudo timestamp alive.
 
 ## Tests and checks
 
 ```bash
-cargo test                 # 39 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery
+cargo test                 # 43 unit tests: parsers, vercmp, filtering, app state, download picker, sudo prompt, db.lck recovery, process groups
 cargo clippy --all-targets # clean
 cargo fmt --check          # formatting
 ```

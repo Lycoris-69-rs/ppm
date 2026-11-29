@@ -5,7 +5,7 @@
 │   PACKAGE                                                    VERSION      STATE┃│ ● NOT INSTALLED                                │
 │▸  linux                                               7.3.6.arch1-1            ││                                                │
 │   linux-3-fing╔ OPERATION · Downloading 2 package(s) ════════════════════════════════════════════════════════════╗               │
-│   linux-73rc5 ║  ⠹ downloading packages                                                                          ║               │
+│   linux-73rc5 ║  ⠇ downloading packages · 0:00                                                                   ║               │
 │   linux-73rc5-║  [============>       ] 61%  92.0 MiB / 151.2 MiB  ·  11.0 MiB/s  ·  linux-7.3.6.arch1-1-x86_64. ║               │
 │   linux-73rc5-║  $ pacman -Spdd --noconfirm linux                                                                ║es             │
 │   linux-73rc6 ║  saved /home/user/ppm-rs/downloads/linux-7.3.6.arch1-1-x86_64.pkg.tar.zst                        ║               │
@@ -30,11 +30,11 @@
 │   linux-apfs-r║                                                                                                  ║               │
 │   linux-apfs-r║                                                                                                  ║               │
 │   linux-api-he║                                                                                                  ║               │
-│   linux-arctis║                                                                                     [Esc] cancel ║               │
+│   linux-arctis║                                                                          [Esc] cancel everything ║               │
 │   linux-arctis╚══════════════════════════════════════════════════════════════════════════════════════════════════╝               │
 │   linux-arctis-manager-legacy                     aur             —            ││                                                │
 │   linux-assistant-bin                             aur             —            ││                                                │
 │   linux-ath-dfs                                   aur             —            ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB

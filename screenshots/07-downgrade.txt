@@ -1,19 +1,21 @@
-  DOWNGRADE PACKAGES 2 114 shown / 2 114 total
+  DOWNGRADE PACKAGES 2 121 shown / 2 121 total
   > Search cached package versions▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 2 114 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+╭ PACKAGES · 2 121 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
 │   PACKAGE                                                    VERSION      STATE┃│ ● INSTALLED                                    │
-│▸  7zip                                                    26.06-1.1  installed ││                                                │
-│   7zip                                                    26.04-1.1      newer ││Package Information                             │
-│   a52dec                                                  0.8.0-3.1  installed ││Name          : 7zip                            │
-│   aalib                                                 1.4rc5-19.1  installed ││Cached version: 26.06-1.1                       │
-│   abseil-cpp                                         20260817.0-2.1  installed ││Installed     : 26.06-1.1                       │
-│   accountsservice                                       26.27.3-1.1  installed ││Architecture  : x86_64_v4                       │
-│   acl                                                     2.4.0-1.1  installed ││File size     : 438 B                           │
-│   ada                                                     4.1.1-1.1  installed ││Location      : /var/cache/pacman/pkg/7zip-26.06│
-│   ada                                                     4.0.0-1.1      newer ││                -1.1-x86_64_v4.pkg.tar.zst.sig  │
+│▸  0ad                                                    0.28.0-3.1  installed ││                                                │
+│   0ad-data                                                 0.28.0-1  installed ││Package Information                             │
+│   7zip                                                    26.06-1.1  installed ││Name          : 0ad                             │
+│   7zip                                                    26.04-1.1      newer ││Cached version: 0.28.0-3.1                      │
+│   a52dec                                                  0.8.0-3.1  installed ││Installed     : 0.28.0-3.1                      │
+│   aalib                                                 1.4rc5-19.1  installed ││Architecture  : x86_64_v4                       │
+│   abseil-cpp                                         20260817.0-2.1  installed ││File size     : 438 B                           │
+│   accountsservice                                       26.27.3-1.1  installed ││Location      : /var/cache/pacman/pkg/0ad-0.28.0│
+│   acl                                                     2.4.0-1.1  installed ││                -3.1-x86_64_v4.pkg.tar.zst.sig  │
+│   ada                                                     4.1.1-1.1  installed ││                                                │
+│   ada                                                     4.0.0-1.1      newer ││Reinstalling this tarball downgrades the package│
 │   adw-gtk-theme                                               6.5-1  installed ││                                                │
-│   adwaita-cursors                                            51.0-1  installed ││Reinstalling this tarball downgrades the package│
+│   adwaita-cursors                                            51.0-1  installed ││                                                │
 │   adwaita-fonts                                              51.0-2  installed ││                                                │
 │   adwaita-icon-theme                                         51.0-1  installed ││                                                │
 │   adwaita-icon-theme-legacy                                  46.2-3  installed ││                                                │
@@ -33,8 +35,6 @@
 │   appstream                                               1.2.1-1.1      newer ││                                                │
 │   appstream-qt                                            1.2.3-1.1  installed ││                                                │
 │   archlinux-appstream-data                               20261017-1  installed ││                                                │
-│   archlinux-keyring                                    1:20260909-1  installed ││                                                │
-│   argon2                                               20190702-7.1  installed ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter reinstall cached   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB

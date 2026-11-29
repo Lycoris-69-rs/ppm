@@ -257,6 +257,35 @@ pub async fn run(out_dir: &Path) -> Result<()> {
     render(&mut app, out_dir, "15-pacman-lock")?;
     app.confirm = None;
 
+    app.overlay = Some(Operation::new("Installing 1 package(s)"));
+    app.current_run = Some(RunRequest {
+        title: "Installing 1 package(s)".to_string(),
+        specs: vec![CmdSpec::helper(
+            "yay",
+            ["-S", "--needed", "--noconfirm", "blockbench"],
+        )],
+        reload: ReloadKind::All,
+    });
+    for text in [
+        "$ yay -S --needed --noconfirm blockbench",
+        "AUR Explicit (1): blockbench-5.2.2-1",
+        ":: (1/1) Parsing SRCINFO: blockbench",
+        "-> /var/lib/pacman/db.lck is present.",
+        "-> There may be another Pacman instance running. Waiting...",
+    ] {
+        app.handle_event(AppEvent::OpLine {
+            text: text.to_string(),
+            error: false,
+        });
+    }
+    app.handle_event(AppEvent::OpDone {
+        ok: false,
+        message: "Cancelled".to_string(),
+        reload: ReloadKind::None,
+    });
+    render(&mut app, out_dir, "16-lock-wait")?;
+    app.confirm = None;
+
     println!("snapshots written to {}", out_dir.display());
     Ok(())
 }

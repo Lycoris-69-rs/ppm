@@ -1,4 +1,4 @@
- CLEAN PACKAGE CACHE  12.9 GiB in 2 114 tarballs
+ CLEAN PACKAGE CACHE  14.4 GiB in 2 121 tarballs
 
 
 
@@ -13,8 +13,8 @@
 
 
 ╭ PACMAN CACHE ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│Cache size    : 12.9 GiB                                                                                                          │
-│Cached files  : 2 114                                                                                                             │
+│Cache size    : 14.4 GiB                                                                                                          │
+│Cached files  : 2 121                                                                                                             │
 │Location      : /var/cache/pacman/pkg/                                                                                            │
 │                                                                                                                                  │
 │Cleaning removes cached tarballs of packages that are no longer installed.                                                        │
@@ -37,4 +37,4 @@
 
 
  Enter clean cache   r rescan   Esc back
- pacman 16 612  ·  AUR 128 438  ·  installed 1 449  ·  updates 19  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 438  ·  installed 1 456  ·  updates 19  ·  cache 14.4 GiB

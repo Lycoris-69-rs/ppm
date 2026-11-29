@@ -1,5 +1,7 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::OnceLock;
+use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::Command;
@@ -72,6 +74,14 @@ impl CmdSpec {
         self.privilege != Privilege::None && !is_root()
     }
 
+    pub fn label(&self) -> &str {
+        if self.privilege == Privilege::Sudo && self.program == "sudo" {
+            self.args.get(1).map(String::as_str).unwrap_or("sudo")
+        } else {
+            &self.program
+        }
+    }
+
     pub fn display(&self) -> String {
         render(&self.program, &self.args)
     }
@@ -109,6 +119,63 @@ pub enum RunOutcome {
     Failed(String),
 }
 
+static SUDO_SHIM: OnceLock<Option<PathBuf>> = OnceLock::new();
+
+pub fn install_sudo_shim(paths: &Path) {
+    let _ = SUDO_SHIM.get_or_init(|| {
+        let sudo = find_in_path("sudo")?;
+        let dir = paths.join("sudo-shim");
+        std::fs::create_dir_all(&dir).ok()?;
+        let script = dir.join("sudo");
+        let quoted = sudo.display().to_string().replace('\'', "'\\''");
+        std::fs::write(&script, format!("#!/bin/sh\nexec '{quoted}' -n \"$@\"\n")).ok()?;
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = std::fs::metadata(&script).ok()?.permissions();
+        permissions.set_mode(0o755);
+        std::fs::set_permissions(&script, permissions).ok()?;
+        Some(dir)
+    });
+}
+
+pub fn sudo_shim_dir() -> Option<&'static Path> {
+    SUDO_SHIM.get()?.as_deref()
+}
+
+fn shimmed_path() -> Option<std::ffi::OsString> {
+    let dir = SUDO_SHIM.get()?.as_ref()?;
+    let current = std::env::var_os("PATH")?;
+    let mut paths = vec![dir.clone()];
+    paths.extend(std::env::split_paths(&current));
+    std::env::join_paths(paths).ok()
+}
+
+fn signal_group(pid: Option<u32>, signal: i32) {
+    let Some(pid) = pid else {
+        return;
+    };
+    unsafe {
+        libc::kill(-(pid as i32), signal);
+    }
+}
+
+struct ProcessGroup(Option<u32>);
+
+impl ProcessGroup {
+    fn new(pid: Option<u32>) -> Self {
+        Self(pid)
+    }
+
+    fn disarm(&mut self) {
+        self.0 = None;
+    }
+}
+
+impl Drop for ProcessGroup {
+    fn drop(&mut self) {
+        signal_group(self.0, libc::SIGKILL);
+    }
+}
+
 pub async fn run_streamed(
     spec: &CmdSpec,
     tx: &UnboundedSender<AppEvent>,
@@ -123,6 +190,17 @@ pub async fn run_streamed(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true);
+    if let Some(path) = shimmed_path() {
+        command.env("PATH", path);
+    }
+    unsafe {
+        command.pre_exec(|| {
+            if libc::setpgid(0, 0) == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
 
     let mut child = match command.spawn() {
         Ok(child) => child,
@@ -130,6 +208,8 @@ pub async fn run_streamed(
             return RunOutcome::Failed(format!("could not start `{}`: {err}", spec.program));
         }
     };
+    let pid = child.id();
+    let mut group = ProcessGroup::new(pid);
 
     let mut readers = Vec::new();
     if let Some(stdout) = child.stdout.take() {
@@ -141,8 +221,11 @@ pub async fn run_streamed(
 
     let status = tokio::select! {
         _ = cancel.cancelled() => {
-            let _ = child.kill().await;
+            signal_group(pid, libc::SIGINT);
+            let _ = tokio::time::timeout(Duration::from_secs(3), child.wait()).await;
+            signal_group(pid, libc::SIGKILL);
             let _ = child.wait().await;
+            group.disarm();
             for reader in &readers {
                 reader.abort();
             }
@@ -150,6 +233,7 @@ pub async fn run_streamed(
         }
         status = child.wait() => status,
     };
+    group.disarm();
 
     for reader in readers {
         let _ = reader.await;
@@ -327,6 +411,36 @@ mod tests {
     }
 
     #[test]
+    fn privileged_commands_report_a_readable_label() {
+        if is_root() {
+            return;
+        }
+        let spec = CmdSpec::privileged("pacman", ["-S", "--needed", "foo"]);
+        assert_eq!(spec.label(), "pacman");
+        let helper = CmdSpec::helper("yay", ["-Sua"]);
+        assert_eq!(helper.label(), "yay");
+        let plain = CmdSpec::new("pacman", ["-Q"]);
+        assert_eq!(plain.label(), "pacman");
+    }
+
+    #[test]
+    fn sudo_shim_forces_non_interactive_sudo_for_children() {
+        if is_root() || find_in_path("sudo").is_none() {
+            return;
+        }
+        let dir = std::env::temp_dir().join("ppm-shim-test");
+        install_sudo_shim(&dir);
+        let shim_dir = sudo_shim_dir().expect("sudo shim should be installed");
+        let script = std::fs::read_to_string(shim_dir.join("sudo")).unwrap_or_default();
+        assert!(script.contains("-n"), "shim must pass -n to sudo: {script}");
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(shim_dir.join("sudo"))
+            .map(|meta| meta.permissions().mode())
+            .unwrap_or(0);
+        assert_ne!(mode & 0o111, 0, "shim must be executable");
+    }
+
+    #[test]
     fn privileged_commands_expose_human_form_and_privilege() {
         if is_root() {
             return;
@@ -380,6 +494,34 @@ mod tests {
                 .iter()
                 .any(|(text, error)| text == "problem" && *error)
         );
+    }
+
+    #[test]
+    fn cancellation_kills_the_whole_process_group() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let marker = std::env::temp_dir().join(format!("ppm-cancel-marker-{}", std::process::id()));
+        let _ = std::fs::remove_file(&marker);
+        rt.block_on(async {
+            let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+            let cancel = CancellationToken::new();
+            let script = format!("sh -c 'sleep 1; touch {}' & wait", marker.display());
+            let spec = CmdSpec::new("sh", ["-c", script.as_str()]);
+            let token = cancel.clone();
+            tokio::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(150)).await;
+                token.cancel();
+            });
+            let outcome = run_streamed(&spec, &tx, &cancel).await;
+            assert!(matches!(outcome, RunOutcome::Cancelled));
+            tokio::time::sleep(Duration::from_millis(1500)).await;
+            assert!(
+                !marker.exists(),
+                "background child of a cancelled command must be killed too"
+            );
+        });
     }
 
     #[test]

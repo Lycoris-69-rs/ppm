@@ -501,7 +501,7 @@ pub fn draw_operation(frame: &mut Frame, app: &App, area: Rect) {
         ])
         .split(inner);
 
-    draw_operation_status(frame, operation, chunks[0]);
+    draw_operation_status(frame, operation, chunks[0], app.spinner);
     if let Some(progress) = &operation.progress {
         draw_progress(frame, progress, chunks[1]);
     }
@@ -509,12 +509,20 @@ pub fn draw_operation(frame: &mut Frame, app: &App, area: Rect) {
     draw_operation_hints(frame, operation, chunks[3]);
 }
 
-fn draw_operation_status(frame: &mut Frame, operation: &Operation, area: Rect) {
+fn draw_operation_status(frame: &mut Frame, operation: &Operation, area: Rect, spinner: u64) {
+    let elapsed = operation.started.elapsed();
     let (icon, text) = if operation.running {
-        (spinner_from_state(operation), operation.status.clone())
+        let mut text = format!("{} · {}", operation.status, format_elapsed(elapsed));
+        if elapsed >= std::time::Duration::from_secs(12) {
+            text.push_str(" · still working…");
+        }
+        (ui::SPINNER[(spinner as usize) % ui::SPINNER.len()], text)
     } else {
         match operation.result {
-            Some(true) => ("✓", format!("done — {}", operation.status)),
+            Some(true) => (
+                "✓",
+                format!("done — {} · {}", operation.status, format_elapsed(elapsed)),
+            ),
             Some(false) => ("×", operation.status.clone()),
             None => ("·", operation.status.clone()),
         }
@@ -526,9 +534,16 @@ fn draw_operation_status(frame: &mut Frame, operation: &Operation, area: Rect) {
     frame.render_widget(Paragraph::new(line).style(Style::default()), area);
 }
 
-fn spinner_from_state(operation: &Operation) -> &'static str {
-    let index = operation.lines.len() % ui::SPINNER.len();
-    ui::SPINNER[index]
+fn format_elapsed(elapsed: std::time::Duration) -> String {
+    let total = elapsed.as_secs();
+    let hours = total / 3600;
+    let minutes = (total % 3600) / 60;
+    let seconds = total % 60;
+    if hours > 0 {
+        format!("{hours}:{minutes:02}:{seconds:02}")
+    } else {
+        format!("{minutes}:{seconds:02}")
+    }
 }
 
 fn progress_label(progress: &crate::event::Progress) -> String {
@@ -607,7 +622,7 @@ fn draw_operation_hints(frame: &mut Frame, operation: &Operation, area: Rect) {
     let hints: Vec<Span> = if operation.running {
         vec![
             Span::styled(" [Esc]", Style::default().add_modifier(Modifier::BOLD)),
-            Span::styled(" cancel", Style::default()),
+            Span::styled(" cancel everything", Style::default()),
         ]
     } else {
         vec![
@@ -692,7 +707,7 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         ),
         (
             "locked database",
-            "when pacman reports an existing db.lck, PPM offers to remove /var/lib/pacman/db.lck and retry after you confirm that no other package manager is running",
+            "when pacman reports db.lck, or yay/paru wait for it forever, PPM stops the waiting command, offers to remove /var/lib/pacman/db.lck and retries after you confirm that no other package manager is running",
         ),
         (
             "flat list",
