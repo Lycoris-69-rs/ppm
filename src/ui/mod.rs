@@ -90,6 +90,9 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         Screen::SystemTools => simple::draw_system(frame, app, area),
     }
 
+    if app.remove_picker.is_some() {
+        overlay::draw_remove_picker(frame, app, area);
+    }
     if app.help_visible {
         overlay::draw_help(frame, app, area);
     }
@@ -236,7 +239,7 @@ pub fn mode_hints(mode: BrowseMode) -> Vec<Span<'static>> {
             hints.extend(key_hint("Space", "mark"));
         }
         BrowseMode::Remove => {
-            hints.extend(key_hint("Enter", "remove"));
+            hints.extend(key_hint("Enter", "removal mode"));
             hints.extend(key_hint("Space", "mark"));
         }
         BrowseMode::Update => {

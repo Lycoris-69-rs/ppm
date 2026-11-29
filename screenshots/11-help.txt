@@ -1,5 +1,5 @@
-  INSTALL PACKAGES 31 749 shown / 143 407 total
-  > git▏                                                                                                             31 749 matches
+  INSTALL PACKAGES 31 799 shown / 144 469 total
+  > git▏                                                                                                             31 799 matches
 ──────────────╔ HELP ════════════════════════════════════════════════════════════════════════════════════════════════╗──────────────
 ╭ PACKAGES · 3║ PPM · Powerful Package Manager                                                                       ║─────────────╮
 │ PACKAGE     ║ Every pacman repository and the AUR in one flat searchable list.                                     ║             │
@@ -11,30 +11,30 @@
 │  git-age-bin║  F1 or ?     show this help                                                                          ║             │
 │  git-age-key║  Ctrl+C      quit PPM                                                                                ║             │
 │  git-ai-bin ║                                                                                                      ║l system     │
-│  git-annex  ║ PACKAGE BROWSER                                                                                      ║             │
-│  git-annex-a║  type        filter the flat package list                                                            ║             │
-│  git-annex-d║  Backspace   delete a character                                                                      ║             │
-│  git-annex-m║  Ctrl+U      clear the search field                                                                  ║/            │
-│  git-annex-r║  Ctrl+D      download the selected/marked packages only                                              ║             │
+│  git-alerts-║ PACKAGE BROWSER                                                                                      ║             │
+│  git-annex  ║  type        filter the flat package list                                                            ║             │
+│  git-annex-a║  Backspace   delete a character                                                                      ║             │
+│  git-annex-d║  Ctrl+U      clear the search field                                                                  ║/            │
+│  git-annex-m║  Ctrl+D      download the selected/marked packages only                                              ║             │
 │  git-annex-r║  Space       mark a package for a batch action                                                       ║ · perl-error│
 │  git-annex-r║  Enter       install / remove / upgrade / reinstall                                                  ║openssl ·…   │
 │  git-annex-r║  Ctrl+R      reload package data                                                                     ║ upstream zsh│
 │  git-annex-r║                                                                                                      ║tk and git…  │
 │  git-annex-r║ NOTES                                                                                                ║             │
-│  git-annex-s║  downloads   package tarballs and AUR snapshots are saved to the downloads directory                 ║ 2026        │
+│  git-annex-r║  downloads   package tarballs and AUR snapshots are saved to the downloads directory                 ║ 2026        │
 │  git-annex-s║  sudo        system changes run through `sudo -n`; run `sudo -v` in a terminal first (or start PPM   ║             │
-│  git-apprais║ as root) to cache credentials                                                                        ║             │
-│  git-archaeo║  AUR         AUR packages are built and installed with yay or paru, which need sudo credentials as   ║             │
-│  git-archive║ well                                                                                                 ║             │
-│  git-archive║  flat list   repositories are merged on purpose: only per-package metadata mentions the AUR          ║             │
-│  git-assembl║                                                                                                      ║             │
+│  git-annex-s║ as root) to cache credentials                                                                        ║             │
+│  git-apprais║  AUR         AUR packages are built and installed with yay or paru, which need sudo credentials as   ║             │
+│  git-archaeo║ well                                                                                                 ║             │
+│  git-archive║  remove modeson the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn; force ║             │
+│  git-archive║ modes are marked dangerous                                                                           ║             │
+│  git-assembl║  flat list   repositories are merged on purpose: only per-package metadata mentions the AUR          ║             │
 │  git-auto-sy║                                                                                                      ║             │
 │  git-autofix║                                                                                                      ║             │
 │  git-autofix║                                                                                                      ║             │
 │  git-backdat║                                                                                                      ║             │
 │  git-backup ║                                                                                                      ║             │
 │  git-backup-║                                                                                                      ║             │
-│  git-barber ║                                                                                                      ║             │
 ╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 608  ·  AUR 127 366  ·  installed 1 430  ·  updates 1  ·  cache 12.8 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB

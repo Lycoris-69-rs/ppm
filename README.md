@@ -37,10 +37,11 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   - a progress bar with percent, bytes, speed and file counter; `Esc` cancels
     and removes the `.part` file.
 - **Install and maintenance.** Install / Remove / Update / Downgrade / Clean
-  orphans / Clean cache / System tools. Every mutating command is shown in a
-  confirmation dialog together with its exact command line; command output is
-  streamed into an overlay console; after a successful operation the data is
-  reloaded automatically.
+  orphans / Clean cache / System tools. Removal asks for the pacman flag to use
+  (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the dangerous `-Rdd`/`-Rddn`).
+  Every mutating command is shown in a confirmation dialog together with its
+  exact command line; command output is streamed into an overlay console; after
+  a successful operation the data is reloaded automatically.
 - **AUR.** Packages are built and installed through `yay` or `paru`
   (auto-detected); AUR updates are checked for installed foreign packages.
 - **Monochrome, minimal UI.** No colours and no background fills: text uses the
@@ -59,8 +60,9 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
 | ![Confirmation](screenshots/03-confirm.png) | ![Downloading](screenshots/04-download-progress.png) |
 | ![Downgrade](screenshots/07-downgrade.png) | ![System tools](screenshots/08-system-tools.png) |
 | ![Orphans](screenshots/09-orphans.png) | ![Cache](screenshots/10-cache.png) |
+| ![Help](screenshots/11-help.png) | ![Removal modes](screenshots/12-remove-modes.png) |
 
-All 11 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
+All 12 screens live in [`screenshots/`](screenshots) (PNG + text dumps).
 They are rendered on a neutral white canvas — the TUI itself defines neither
 colours nor background and inherits the terminal theme.
 
@@ -126,10 +128,28 @@ Environment variables:
 
 | Screen | Keys |
 |---|---|
-| Remove / Update / Downgrade | same as the browser (`Enter`, `Space`, `Esc`) |
+| Remove | `Enter` — choose a removal mode, `Space` — mark, `Esc` — back |
+| Update / Downgrade | same as the browser (`Enter`, `Space`, `Esc`) |
 | Orphans | `Enter` — remove all orphans, `r` — rescan |
 | Cache | `Enter` — `pacman -Sc`, `r` — rescan the cache |
 | System tools | `↑`/`↓` + `Enter`: refresh DB, full upgrade, update AUR, reload, clear AUR cache |
+
+### Removal modes
+
+Pressing `Enter` on the Remove screen opens a picker (the removal command always
+runs through `sudo -n`; run `sudo -v` first or start PPM as root):
+
+| # | pacman flag | Meaning |
+|---|---|---|
+| 1 | `-Rnc` | full removal: package, deps, configs, and reverse deps |
+| 2 | `-Rns` | standard removal: package, deps, and configs |
+| 3 | `-Rn` | remove package and configs only |
+| 4 | `-Rs` | remove package and dependencies |
+| 5 | `-R` | remove package only |
+| 6 | `-Rdd` | force removal ignoring dependencies — **dangerous** |
+| 7 | `-Rddn` | force removal with configs — **dangerous** |
+
+Pick with `1`–`7` or `↑`/`↓`, then confirm in the usual dialog.
 
 ## How it works
 

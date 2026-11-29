@@ -37,10 +37,12 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
     crate::ui::info::draw(frame, app, main[1]);
 
     let hints = footer_hints(mode_hints(app.browse.mode));
-    let extra = if app.browse.marked.is_empty() {
-        None
-    } else {
+    let extra = if !app.browse.marked.is_empty() {
         Some(format!("{} marked", app.browse.marked.len()))
+    } else if app.browse.mode == BrowseMode::Remove {
+        Some(format!("removal mode: -{}", app.remove_mode.flag()))
+    } else {
+        None
     };
     ui::draw_footer(frame, app, rows[4], hints, extra);
 }

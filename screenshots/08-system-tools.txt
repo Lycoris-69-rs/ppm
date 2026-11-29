@@ -9,10 +9,10 @@
 │AUR list cache : /home/lycoris/.cache/ppm/aur-packages.gz  ││download fresh sync databases with pacman -Sy                        │
 │downloads      : /home/lycoris/ppm-rs/downloads            ││                                                                     │
 │                                                           ││                                                                     │
-│packages       : 143 407                                   ││                                                                     │
+│packages       : 144 469                                   ││                                                                     │
 │installed      : 1 430                                     ││                                                                     │
-│updates        : 1                                         ││                                                                     │
-│cache size     : 12.8 GiB                                  ││                                                                     │
+│updates        : 16                                        ││                                                                     │
+│cache size     : 12.9 GiB                                  ││                                                                     │
 │                                                           ││                                                                     │
 │                                                           ││                                                                     │
 │                                                           ││                                                                     │
@@ -37,4 +37,4 @@
 │                                                           ││                                                                     │
 ╰───────────────────────────────────────────────────────────╯╰─────────────────────────────────────────────────────────────────────╯
  ↑↓ choose   Enter run action   Esc back
- pacman 16 608  ·  AUR 127 366  ·  installed 1 430  ·  updates 1  ·  cache 12.8 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB

@@ -1,7 +1,7 @@
-  INSTALL PACKAGES 1 380 shown / 143 407 total
-  > linux▏                                                                                                            1 380 matches
+  INSTALL PACKAGES 1 381 shown / 144 469 total
+  > linux▏                                                                                                            1 381 matches
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 1 380 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+╭ PACKAGES · 1 381 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
 │ PACKAGE                                                    VERSION      STATE  ┃│ ● NOT INSTALLED                                │
 │▸ linux                                               7.3.6.arch1-1             ││                                                │
 │  linux-3-finger-drag-git                         aur             —             ││Package Information                             │
@@ -37,4 +37,4 @@
 │  linux-ath-dfs                                   aur             —             ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 608  ·  AUR 127 366  ·  installed 1 430  ·  updates 1  ·  cache 12.8 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB

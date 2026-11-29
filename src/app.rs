@@ -69,6 +69,72 @@ impl BrowseMode {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoveMode {
+    Full,
+    Standard,
+    PackageAndConfigs,
+    WithDependencies,
+    PackageOnly,
+    ForceIgnoreDependencies,
+    ForceWithConfigs,
+}
+
+pub const REMOVE_MODES: [RemoveMode; 7] = [
+    RemoveMode::Full,
+    RemoveMode::Standard,
+    RemoveMode::PackageAndConfigs,
+    RemoveMode::WithDependencies,
+    RemoveMode::PackageOnly,
+    RemoveMode::ForceIgnoreDependencies,
+    RemoveMode::ForceWithConfigs,
+];
+
+impl RemoveMode {
+    pub fn flag(self) -> &'static str {
+        match self {
+            RemoveMode::Full => "Rnc",
+            RemoveMode::Standard => "Rns",
+            RemoveMode::PackageAndConfigs => "Rn",
+            RemoveMode::WithDependencies => "Rs",
+            RemoveMode::PackageOnly => "R",
+            RemoveMode::ForceIgnoreDependencies => "Rdd",
+            RemoveMode::ForceWithConfigs => "Rddn",
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            RemoveMode::Full => "Full removal (package, deps, configs, and reverse deps)",
+            RemoveMode::Standard => "Standard removal (package, deps, and configs)",
+            RemoveMode::PackageAndConfigs => "Remove package and configs only",
+            RemoveMode::WithDependencies => "Remove package and dependencies",
+            RemoveMode::PackageOnly => "Remove package only",
+            RemoveMode::ForceIgnoreDependencies => "Force removal ignoring dependencies",
+            RemoveMode::ForceWithConfigs => "Force removal with configs",
+        }
+    }
+
+    pub fn summary(self) -> &'static str {
+        match self {
+            RemoveMode::Full => "full removal",
+            RemoveMode::Standard => "standard removal",
+            RemoveMode::PackageAndConfigs => "package + configs",
+            RemoveMode::WithDependencies => "package + dependencies",
+            RemoveMode::PackageOnly => "package only",
+            RemoveMode::ForceIgnoreDependencies => "force, ignoring dependencies",
+            RemoveMode::ForceWithConfigs => "force with configs",
+        }
+    }
+
+    pub fn is_dangerous(self) -> bool {
+        matches!(
+            self,
+            RemoveMode::ForceIgnoreDependencies | RemoveMode::ForceWithConfigs
+        )
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuItem {
     Install,
     Remove,
@@ -382,7 +448,7 @@ impl Operation {
 #[derive(Debug)]
 pub enum PendingAction {
     Install(Vec<(String, Source)>),
-    Remove(Vec<String>),
+    Remove(Vec<String>, RemoveMode),
     Update(Vec<(String, Source)>),
     UpdateAll,
     Downgrade(Vec<PathBuf>),
@@ -452,11 +518,13 @@ pub struct App {
 
     pub overlay: Option<Operation>,
     pub confirm: Option<ConfirmDialog>,
+    pub remove_picker: Option<usize>,
     pub help_visible: bool,
     pub toast: Option<Toast>,
 
     pub system_action_index: usize,
     pub orphans_selected: usize,
+    pub remove_mode: RemoveMode,
 
     pub paths: Paths,
     pub tx: UnboundedSender<AppEvent>,
@@ -486,10 +554,12 @@ impl App {
             },
             overlay: None,
             confirm: None,
+            remove_picker: None,
             help_visible: false,
             toast: None,
             system_action_index: 0,
             orphans_selected: 0,
+            remove_mode: RemoveMode::Standard,
             paths,
             tx,
             client,
@@ -1110,6 +1180,10 @@ impl App {
             self.handle_overlay_input(key);
             return;
         }
+        if self.remove_picker.is_some() {
+            self.handle_remove_picker_input(key);
+            return;
+        }
         if key.code == KeyCode::F(1) {
             self.help_visible = true;
             return;
@@ -1124,6 +1198,36 @@ impl App {
             Screen::Orphans => self.handle_orphans_input(key),
             Screen::CacheClean => self.handle_cache_input(key),
             Screen::SystemTools => self.handle_system_input(key),
+        }
+    }
+
+    fn handle_remove_picker_input(&mut self, key: KeyEvent) {
+        let Some(mut index) = self.remove_picker else {
+            return;
+        };
+        match key.code {
+            KeyCode::Esc | KeyCode::Char('q') => self.remove_picker = None,
+            KeyCode::Up | KeyCode::Char('k') => {
+                index = (index + REMOVE_MODES.len() - 1) % REMOVE_MODES.len();
+                self.remove_picker = Some(index);
+            }
+            KeyCode::Down | KeyCode::Char('j') => {
+                index = (index + 1) % REMOVE_MODES.len();
+                self.remove_picker = Some(index);
+            }
+            KeyCode::Enter | KeyCode::Char(' ') => {
+                self.remove_picker = None;
+                self.confirm_remove(REMOVE_MODES[index]);
+            }
+            KeyCode::Char(character) => {
+                if let Some(digit) = character.to_digit(10)
+                    && (1..=7).contains(&digit)
+                {
+                    self.remove_picker = None;
+                    self.confirm_remove(REMOVE_MODES[digit as usize - 1]);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -1437,12 +1541,18 @@ impl App {
         Ok(specs)
     }
 
-    fn remove_specs(&self, names: &[String]) -> Vec<CmdSpec> {
+    fn remove_specs(&self, names: &[String], mode: RemoveMode) -> Vec<CmdSpec> {
+        let flag = format!("-{}", mode.flag());
         let mut specs = Vec::new();
         push_batched(
             &mut specs,
             "pacman",
-            &["-Rns", "--noconfirm", "--color=never", "--noprogressbar"],
+            &[
+                flag.as_str(),
+                "--noconfirm",
+                "--color=never",
+                "--noprogressbar",
+            ],
             names,
             true,
         );
@@ -1546,6 +1656,22 @@ impl App {
     }
 
     fn ask_remove(&mut self) {
+        if self.selected_targets().is_empty() {
+            self.toast("Select a package first");
+            return;
+        }
+        if !exec::have_sudo() {
+            self.toast_error("sudo is required to remove packages: run `sudo -v` first");
+            return;
+        }
+        let index = REMOVE_MODES
+            .iter()
+            .position(|mode| *mode == self.remove_mode)
+            .unwrap_or(1);
+        self.remove_picker = Some(index);
+    }
+
+    fn confirm_remove(&mut self, mode: RemoveMode) {
         let names: Vec<String> = self
             .selected_targets()
             .into_iter()
@@ -1556,16 +1682,24 @@ impl App {
             return;
         }
         if !exec::have_sudo() {
-            self.toast_error("sudo is not available: cannot remove system packages");
+            self.toast_error("sudo is required to remove packages: run `sudo -v` first");
             return;
         }
-        let specs = self.remove_specs(&names);
+        self.remove_mode = mode;
+        let specs = self.remove_specs(&names, mode);
+        let mut summary = vec![format!("Mode: {} (-{})", mode.summary(), mode.flag())];
+        if mode.is_dangerous() {
+            summary.push(
+                "DANGEROUS: dependency checks are skipped, this can break the system.".to_string(),
+            );
+        }
+        summary.extend(summary_lines(&names));
         self.ask_confirm(
-            &format!("Remove {} package(s)", names.len()),
-            summary_lines(&names),
+            &format!("Remove {} package(s) · {}", names.len(), mode.summary()),
+            summary,
             specs,
-            PendingAction::Remove(names),
-            true,
+            PendingAction::Remove(names, mode),
+            mode.is_dangerous(),
         );
     }
 
@@ -1689,7 +1823,7 @@ impl App {
             return;
         }
         let orphans = self.data.orphans.clone();
-        let specs = self.remove_specs(&orphans);
+        let specs = self.remove_specs(&orphans, RemoveMode::Standard);
         self.ask_confirm(
             &format!("Remove {} orphan(s)", orphans.len()),
             summary_lines(&orphans),
@@ -1773,10 +1907,10 @@ impl App {
                 }
                 Err(err) => self.toast_error(err),
             },
-            PendingAction::Remove(names) => {
-                let specs = self.remove_specs(&names);
+            PendingAction::Remove(names, mode) => {
+                let specs = self.remove_specs(&names, mode);
                 self.start_commands(
-                    format!("Removing {} package(s)", names.len()),
+                    format!("Removing {} package(s) (-{})", names.len(), mode.flag()),
                     specs,
                     ReloadKind::All,
                 );
@@ -1803,7 +1937,7 @@ impl App {
                 self.start_commands("Reinstalling cached packages", specs, ReloadKind::All);
             }
             PendingAction::RemoveOrphans(orphans) => {
-                let specs = self.remove_specs(&orphans);
+                let specs = self.remove_specs(&orphans, RemoveMode::Standard);
                 self.start_commands("Removing orphan packages", specs, ReloadKind::All);
             }
             PendingAction::CleanCache => {
@@ -2162,5 +2296,25 @@ mod tests {
         app.browse.marked.insert("b".to_string());
         let targets = app.selected_targets();
         assert_eq!(targets.len(), 2);
+    }
+
+    #[test]
+    fn removal_modes_expose_expected_pacman_flags() {
+        let flags: Vec<&str> = REMOVE_MODES.iter().map(|mode| mode.flag()).collect();
+        assert_eq!(flags, ["Rnc", "Rns", "Rn", "Rs", "R", "Rdd", "Rddn"]);
+        assert!(RemoveMode::ForceIgnoreDependencies.is_dangerous());
+        assert!(RemoveMode::ForceWithConfigs.is_dangerous());
+        assert!(!RemoveMode::Standard.is_dangerous());
+    }
+
+    #[test]
+    fn removal_command_uses_the_selected_mode() {
+        let app = sample_app();
+        let names = vec!["cowsay".to_string()];
+        let standard = app.remove_specs(&names, RemoveMode::Standard);
+        assert!(standard[0].args.iter().any(|arg| arg == "-Rns"));
+        let forced = app.remove_specs(&names, RemoveMode::ForceWithConfigs);
+        assert!(forced[0].args.iter().any(|arg| arg == "-Rddn"));
+        assert!(forced[0].display().contains("pacman -Rddn"));
     }
 }

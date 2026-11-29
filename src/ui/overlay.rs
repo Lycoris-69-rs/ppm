@@ -4,7 +4,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Borders, Clear, Paragraph, Wrap};
 
-use crate::app::{App, Operation};
+use crate::app::{App, Operation, REMOVE_MODES};
 use crate::model::format_bytes;
 use crate::ui;
 
@@ -88,6 +88,100 @@ pub fn draw_confirm(frame: &mut Frame, app: &App, area: Rect) {
     };
     frame.render_widget(
         Paragraph::new(body)
+            .style(Style::default())
+            .wrap(Wrap { trim: false }),
+        inner,
+    );
+}
+
+pub fn draw_remove_picker(frame: &mut Frame, app: &App, area: Rect) {
+    let Some(selected) = app.remove_picker else {
+        return;
+    };
+    let width = area.width.saturating_sub(8).min(100);
+    let height = (REMOVE_MODES.len() as u16 + 11).min(area.height.saturating_sub(2));
+    let rect = overlay_rect(area, width, height);
+    frame.render_widget(Clear, rect);
+    frame.render_widget(modal_block("REMOVE PACKAGES · REMOVAL MODE"), rect);
+    let inner = Rect {
+        x: rect.x + 2,
+        y: rect.y + 1,
+        width: rect.width.saturating_sub(4),
+        height: rect.height.saturating_sub(2),
+    };
+    if inner.height < 5 {
+        return;
+    }
+
+    let text_width = inner.width as usize;
+    let flag_width = 5;
+    let mut lines: Vec<Line> = Vec::new();
+    lines.push(Line::from(Span::styled(
+        "Choose how pacman should remove the selected package(s):",
+        Style::default().add_modifier(Modifier::DIM),
+    )));
+    lines.push(Line::from(""));
+
+    for (index, mode) in REMOVE_MODES.iter().enumerate() {
+        let is_selected = index == selected;
+        let marker = if is_selected { "▸" } else { " " };
+        let number = format!("{})", index + 1);
+        let prefix = format!(" {marker} {number} ");
+        let flag = format!("-{}", mode.flag());
+        let danger = if mode.is_dangerous() {
+            " (dangerous)"
+        } else {
+            ""
+        };
+        let danger_width = 12;
+        let fixed = prefix.chars().count() + 1 + flag_width + danger_width;
+        let title_width = text_width.saturating_sub(fixed).max(10);
+        let title = truncate(mode.title(), title_width);
+        let mut line = Line::from(vec![
+            Span::styled(prefix, Style::default()),
+            Span::styled(
+                format!("{title:<title_width$}"),
+                if is_selected {
+                    Style::default().add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default()
+                },
+            ),
+            Span::styled(" ", Style::default()),
+            Span::styled(format!("{flag:>flag_width$}"), Style::default()),
+            Span::styled(
+                danger.to_string(),
+                Style::default().add_modifier(Modifier::BOLD),
+            ),
+        ]);
+        if is_selected {
+            line = line.style(Style::default().add_modifier(Modifier::BOLD));
+        }
+        lines.push(line);
+    }
+
+    lines.push(Line::from(""));
+    lines.push(Line::from(Span::styled(
+        "Removal requires sudo: commands run as `sudo -n pacman ...`. Run `sudo -v` in a terminal first, or start PPM as root.",
+        Style::default().add_modifier(Modifier::DIM),
+    )));
+    lines.push(Line::from(""));
+    lines.push(Line::from(vec![
+        Span::styled(" [1-7]", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled(
+            " quick pick   ",
+            Style::default().add_modifier(Modifier::DIM),
+        ),
+        Span::styled("[↑↓]", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled(" choose   ", Style::default().add_modifier(Modifier::DIM)),
+        Span::styled("[Enter]", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled(" remove   ", Style::default().add_modifier(Modifier::DIM)),
+        Span::styled("[Esc]", Style::default().add_modifier(Modifier::BOLD)),
+        Span::styled(" cancel", Style::default().add_modifier(Modifier::DIM)),
+    ]));
+
+    frame.render_widget(
+        Paragraph::new(lines)
             .style(Style::default())
             .wrap(Wrap { trim: false }),
         inner,
@@ -306,6 +400,10 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         (
             "AUR",
             "AUR packages are built and installed with yay or paru, which need sudo credentials as well",
+        ),
+        (
+            "remove modes",
+            "on the Remove screen Enter opens a picker: -R, -Rn, -Rns, -Rnc, -Rs, -Rdd, -Rddn; force modes are marked dangerous",
         ),
         (
             "flat list",

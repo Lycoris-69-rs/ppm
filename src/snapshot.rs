@@ -183,6 +183,12 @@ pub async fn run(out_dir: &Path) -> Result<()> {
     app.help_visible = true;
     render(&mut app, out_dir, "11-help")?;
 
+    back_to_menu(&mut app);
+    app.menu_index = 1;
+    press(&mut app, KeyCode::Enter);
+    press(&mut app, KeyCode::Enter);
+    render(&mut app, out_dir, "12-remove-modes")?;
+
     println!("snapshots written to {}", out_dir.display());
     Ok(())
 }
