@@ -129,6 +129,8 @@ pub struct SystemInfo {
     pub config_file: Option<String>,
     pub aur_helper: Option<String>,
     pub is_root: bool,
+    pub sudo_available: bool,
+    pub sudo_ready: bool,
 }
 
 pub fn vercmp(a: &str, b: &str) -> Ordering {

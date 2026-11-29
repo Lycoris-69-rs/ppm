@@ -37,4 +37,4 @@
 │  git-backup-║                                                                                                      ║             │
 ╰─────────────╚══════════════════════════════════════════════════════════════════════════════════════════════════════╝─────────────╯
  Enter install   ^D download   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB

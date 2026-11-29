@@ -2,7 +2,7 @@
   ██████  ██████  ██    ██  Powerful Package Manager
   ██  ██  ██  ██  ███  ███  pacman + AUR · every repository merged into one flat list
   ██████  ██████  ██ ██ ██  144 469 packages available
-  ██      ██      ██    ██  1 430 installed  ·  16 updates
+  ██      ██      ██    ██  1 449 installed  ·  16 updates
   ██      ██      ██    ██  downloads: /home/lycoris/ppm-rs/downloads
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -10,12 +10,13 @@
   MAIN MENU                                                               │pacman            Pacman v7.1.0                         │
  ▸ +  Install Packages      browse, download and install packages         │AUR helper        yay                                   │
    -  Remove Packages       uninstall packages and their dependencies     │running as root   no                                    │
-   ▴  Update Packages       review and apply available upgrades           │                                                        │
-   ▾  Downgrade Packages    restore an older version from the cache       │package cache     12.9 GiB                              │
-   x  Clean Orphans         remove packages nothing depends on            │cached versions   2 111                                 │
-   ◫  Clean Package Cache   delete cached package tarballs                │AUR list          128 437 packages                      │
-   ⌂  System Tools          pacman diagnostics and maintenance            │                                                        │
-   ⏻  Exit                  leave PPM                                     │TIP                                                     │
+   ▴  Update Packages       review and apply available upgrades           │sudo              password required — run sudo -v       │
+   ▾  Downgrade Packages    restore an older version from the cache       │                                                        │
+   x  Clean Orphans         remove packages nothing depends on            │package cache     12.9 GiB                              │
+   ◫  Clean Package Cache   delete cached package tarballs                │cached versions   2 114                                 │
+   ⌂  System Tools          pacman diagnostics and maintenance            │AUR list          128 437 packages                      │
+   ⏻  Exit                  leave PPM                                     │                                                        │
+                                                                          │TIP                                                     │
                                                                           │Install opens the flat package browser: type to search, │
                                                                           │Enter to install, Ctrl+D to only download.              │
                                                                           │                                                        │
@@ -34,7 +35,6 @@
                                                                           │                                                        │
                                                                           │                                                        │
                                                                           │                                                        │
-                                                                          │                                                        │
                                                                           ╰────────────────────────────────────────────────────────╯
  ↑↓ move   Enter select   R reload   ? help   q quit
- pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB                   144 469 packages in one list
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB                   144 469 packages in one list

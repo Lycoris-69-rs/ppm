@@ -1,7 +1,7 @@
-  DOWNGRADE PACKAGES 2 111 shown / 2 111 total
+  DOWNGRADE PACKAGES 2 114 shown / 2 114 total
   > Search cached package versions▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 2 111 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+╭ PACKAGES · 2 114 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
 │ PACKAGE                                                    VERSION      STATE  ┃│ ● INSTALLED                                    │
 │▸ 7zip                                                    26.06-1.1  installed  ││                                                │
 │  7zip                                                    26.04-1.1      newer  ││Package Information                             │
@@ -37,4 +37,4 @@
 │  argon2                                               20190702-7.1  installed  ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter reinstall cached   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB

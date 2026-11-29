@@ -82,7 +82,11 @@ pub async fn run(out_dir: &Path) -> Result<()> {
         };
         app.confirm = Some(ConfirmDialog {
             title: "Install 1 package(s)".to_string(),
-            summary: vec![name.clone()],
+            summary: vec![
+                name.clone(),
+                "Requires sudo: pacman commands run as `sudo -n ...`. Run `sudo -v` first, or start PPM as root."
+                    .to_string(),
+            ],
             commands: vec![command],
             action: PendingAction::Install(vec![(name, source)]),
             danger: false,

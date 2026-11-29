@@ -271,13 +271,27 @@ pub async fn system_info() -> SystemInfo {
     let cache_dirs = cache_dirs().await;
     let pacman_version = version().await;
     let db_path = db_path().await;
+    let is_root = exec::is_root();
+    let sudo_available = exec::have_sudo();
+    let sudo_ready = if is_root {
+        true
+    } else if sudo_available {
+        matches!(
+            exec::capture("sudo", &["-n", "true"]).await,
+            Ok(captured) if captured.status == 0
+        )
+    } else {
+        false
+    };
     SystemInfo {
         pacman_version,
         cache_dirs,
         db_path,
         config_file: Some("/etc/pacman.conf".to_string()),
         aur_helper: exec::aur_helper(),
-        is_root: exec::is_root(),
+        is_root,
+        sudo_available,
+        sudo_ready,
     }
 }
 

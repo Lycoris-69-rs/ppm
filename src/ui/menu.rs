@@ -210,6 +210,20 @@ fn draw_overview(frame: &mut Frame, app: &App, area: Rect) {
         .map(|info| if info.is_root { "yes" } else { "no" })
         .unwrap_or("—");
     lines.push(kv("running as root", root));
+    let sudo_state = system
+        .map(|info| {
+            if info.is_root {
+                "not needed (root)"
+            } else if !info.sudo_available {
+                "not available"
+            } else if info.sudo_ready {
+                "ready (cached)"
+            } else {
+                "password required — run sudo -v"
+            }
+        })
+        .unwrap_or("—");
+    lines.push(kv("sudo", sudo_state));
     lines.push(Line::from(""));
     lines.push(kv(
         "package cache",

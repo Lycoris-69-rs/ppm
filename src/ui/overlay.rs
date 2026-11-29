@@ -35,7 +35,7 @@ pub fn draw_confirm(frame: &mut Frame, app: &App, area: Rect) {
     let Some(dialog) = &app.confirm else {
         return;
     };
-    let width = area.width.saturating_sub(8).min(94);
+    let width = area.width.saturating_sub(6).min(140);
     let mut body: Vec<Line> = Vec::new();
     body.push(Line::from(Span::styled(
         dialog.title.clone(),
@@ -75,7 +75,9 @@ pub fn draw_confirm(frame: &mut Frame, app: &App, area: Rect) {
             (length / text_width.max(1)) + 1
         })
         .sum();
-    let height = (wrapped_height as u16 + 2).clamp(6, area.height.saturating_sub(2));
+    let height = (wrapped_height as u16 + 2)
+        .max(area.height * 65 / 100)
+        .clamp(6, area.height.saturating_sub(2));
     let rect = overlay_rect(area, width, height);
 
     frame.render_widget(Clear, rect);
@@ -395,7 +397,7 @@ pub fn draw_help(frame: &mut Frame, app: &App, area: Rect) {
         ),
         (
             "sudo",
-            "system changes run through `sudo -n`; run `sudo -v` in a terminal first (or start PPM as root) to cache credentials",
+            "every install/remove/update/downgrade/clean command runs through `sudo -n`; run `sudo -v` in a terminal first (or start PPM as root) to cache credentials; read-only queries and downloads need no root",
         ),
         (
             "AUR",

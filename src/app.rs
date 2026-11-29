@@ -1888,6 +1888,24 @@ impl App {
             self.toast_error("Nothing to run");
             return;
         }
+        if !exec::is_root() && !exec::have_sudo() {
+            self.toast_error(
+                "sudo is required for pacman operations: install sudo or run PPM as root",
+            );
+            return;
+        }
+        let mut summary = summary;
+        summary.push(
+            "Requires sudo: pacman commands run as `sudo -n ...` (the AUR helper uses sudo internally). Run `sudo -v` first, or start PPM as root."
+                .to_string(),
+        );
+        if let Some(info) = &self.data.system
+            && !info.is_root
+            && info.sudo_available
+            && !info.sudo_ready
+        {
+            summary.push("sudo credentials are not cached right now.".to_string());
+        }
         let commands = specs.iter().map(CmdSpec::display).collect();
         self.confirm = Some(ConfirmDialog {
             title: title.to_string(),
@@ -2305,6 +2323,29 @@ mod tests {
         assert!(RemoveMode::ForceIgnoreDependencies.is_dangerous());
         assert!(RemoveMode::ForceWithConfigs.is_dangerous());
         assert!(!RemoveMode::Standard.is_dangerous());
+    }
+
+    #[test]
+    fn confirm_dialog_requires_and_mentions_sudo() {
+        if !exec::have_sudo() {
+            return;
+        }
+        let mut app = sample_app();
+        app.ask_confirm(
+            "Test operation",
+            vec!["package".to_string()],
+            vec![CmdSpec::privileged("pacman", ["-S", "--needed", "package"])],
+            PendingAction::CleanCache,
+            false,
+        );
+        let dialog = app.confirm.expect("confirmation dialog should be open");
+        assert!(
+            dialog
+                .summary
+                .iter()
+                .any(|line| line.contains("Requires sudo")),
+            "confirm dialog must mention the sudo requirement"
+        );
     }
 
     #[test]

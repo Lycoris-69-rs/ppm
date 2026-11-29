@@ -1,7 +1,7 @@
-  REMOVE PACKAGES 1 430 shown / 1 430 total
+  REMOVE PACKAGES 1 449 shown / 1 449 total
   > Search installed packages▏
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-╭ PACKAGES · 1 430 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
+╭ PACKAGES · 1 449 ──────────────────────────────────────────────────────────────╮╭ PACKAGE INFORMATION ───────────────────────────╮
 │ PACKAGE                                                    VERSION      STATE  ┃│ ● INSTALLED                                    │
 │▸ 7zip                                                    26.06-1.1  installed  ││                                                │
 │  a52dec                                                  0.8.0-3.1  installed  ││Package Information                             │
@@ -37,4 +37,4 @@
 │  attica                                                 6.32.0-1.1  installed  ││                                                │
 ╰────────────────────────────────────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
  Enter removal mode   Space mark   ↑↓ move   Type search   Esc back   F1 help
- pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB                             removal mode: -Rns
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB                             removal mode: -Rns

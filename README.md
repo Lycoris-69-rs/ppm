@@ -37,7 +37,8 @@ run full pacman operations (install / remove / upgrade / downgrade / clean).
   - a progress bar with percent, bytes, speed and file counter; `Esc` cancels
     and removes the `.part` file.
 - **Install and maintenance.** Install / Remove / Update / Downgrade / Clean
-  orphans / Clean cache / System tools. Removal asks for the pacman flag to use
+  orphans / Clean cache / System tools — all system changes require sudo and the
+  confirmation dialog says so. Removal asks for the pacman flag to use
   (`-R`, `-Rn`, `-Rns`, `-Rnc`, `-Rs`, and the dangerous `-Rdd`/`-Rddn`).
   Every mutating command is shown in a confirmation dialog together with its
   exact command line; command output is streamed into an overlay console; after
@@ -93,11 +94,15 @@ Environment variables:
 | `PPM_CACHE_DIR` | `$XDG_CACHE_HOME/ppm` → `~/.cache/ppm` (fallback `./.ppm-cache`) | AUR package list cache |
 | `PPM_DOWNLOADS_DIR` | `./downloads` | where packages are downloaded |
 
-> **A note on sudo.** The TUI never asks for a password: system commands run as
-> `sudo -n …`. Before starting, run `sudo -v` in a regular terminal (credentials
-> are cached for the session) or start PPM as root. If sudo is unavailable, the
+> **A note on sudo.** The TUI never asks for a password: **every** package
+> operation that changes the system (install, remove, update, downgrade, clean)
+> runs as `sudo -n …`, and the confirmation dialog always states this. Before
+> starting, run `sudo -v` in a regular terminal (credentials are cached for the
+> session) or start PPM as root. The System Tools screen shows whether sudo is
+> available and whether its credentials are cached. If sudo is unavailable, the
 > error is shown honestly in the operation console. The AUR helper (`yay`/`paru`)
-> also needs sudo for `pacman -U`.
+> also needs sudo for `pacman -U`. Read-only queries (`pacman -Sl/-Q/-Qu/-Si/-Sp`)
+> and downloads do not require root.
 
 ## Key bindings
 

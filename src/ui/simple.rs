@@ -242,6 +242,16 @@ fn draw_system_info(frame: &mut Frame, app: &App, area: Rect) {
                 info.aur_helper.as_deref().unwrap_or("not installed"),
             ));
             lines.push(kv("root", if info.is_root { "yes" } else { "no" }));
+            let sudo_state = if info.is_root {
+                "not needed (running as root)"
+            } else if !info.sudo_available {
+                "not available — install sudo or run as root"
+            } else if info.sudo_ready {
+                "available (credentials cached)"
+            } else {
+                "password required — run `sudo -v` first"
+            };
+            lines.push(kv("sudo", sudo_state));
             lines.push(kv(
                 "AUR list cache",
                 &crate::repo::aur::cache_path(&app.paths.cache_dir)

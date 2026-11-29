@@ -1,5 +1,4 @@
- CLEAN ORPHANS  4 orphaned package(s)
-
+ CLEAN ORPHANS  7 orphaned package(s)
 
 
 
@@ -18,6 +17,9 @@
 │                                                                                                                                  │
 │  ● lua54                                                                                                                         │
 │  ● openbsd-netcat                                                                                                                │
+│  ● python-build                                                                                                                  │
+│  ● python-hatchling                                                                                                              │
+│  ● python-installer                                                                                                              │
 │  … and 2 more                                                                                                                    │
 │                                                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -34,7 +36,5 @@
 
 
 
-
-
  Enter remove all orphans   r rescan   Esc back
- pacman 16 612  ·  AUR 128 437  ·  installed 1 430  ·  updates 16  ·  cache 12.9 GiB
+ pacman 16 612  ·  AUR 128 437  ·  installed 1 449  ·  updates 16  ·  cache 12.9 GiB
