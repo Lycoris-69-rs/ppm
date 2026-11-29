@@ -6,7 +6,7 @@ rust-version = "1.88"
 description = "PPM - Powerful Package Manager: a ratatui TUI front-end for pacman and the AUR"
 license = "MIT"
 readme = "README.md"
-repository = "https://github.com/Lycoris-69-rs/ppm-rs"
+repository = "https://github.com/Lycoris-69-rs/ppm"
 keywords = ["arch", "aur", "pacman", "tui", "package-manager"]
 categories = ["command-line-utilities"]
 

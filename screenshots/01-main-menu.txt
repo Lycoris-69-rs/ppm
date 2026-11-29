@@ -3,7 +3,7 @@
   ██  ██  ██  ██  ███  ███  pacman + AUR · every repository merged into one flat list
   ██████  ██████  ██ ██ ██  144 470 packages available
   ██      ██      ██    ██  1 455 installed  ·  18 updates
-  ██      ██      ██    ██  downloads: /home/lycoris/ppm-rs/downloads
+  ██      ██      ██    ██  downloads: /home/lycoris/ppm/downloads
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                           ╭ SYSTEM OVERVIEW ───────────────────────────────────────╮

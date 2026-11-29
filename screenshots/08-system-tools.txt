@@ -8,7 +8,7 @@
 │root           : no                                        ││                                                                     │
 │sudo           : PPM asks for the password when needed     ││download fresh sync databases with pacman -Sy                        │
 │AUR list cache : .ppm-cache/aur-packages.gz                ││                                                                     │
-│downloads      : /home/lycoris/ppm-rs/downloads            ││                                                                     │
+│downloads      : /home/lycoris/ppm/downloads            ││                                                                     │
 │                                                           ││                                                                     │
 │packages       : 144 470                                   ││                                                                     │
 │installed      : 1 455                                     ││                                                                     │

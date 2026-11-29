@@ -9,10 +9,10 @@ terminal.
 
 This is a **Rust** binary. It shells out to `pacman` on your `PATH`, and to
 `yay` or `paru` when an AUR package has to be built. The Cargo package and the
-executable are both called **`ppm`**; the repository is `ppm-rs`.
+executable are both called **`ppm`**; the repository is `ppm`.
 
-[![CI](https://github.com/Lycoris-69-rs/ppm-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Lycoris-69-rs/ppm-rs/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Lycoris-69-rs/ppm-rs?sort=semver)](https://github.com/Lycoris-69-rs/ppm-rs/releases/latest)
+[![CI](https://github.com/Lycoris-69-rs/ppm/actions/workflows/ci.yml/badge.svg)](https://github.com/Lycoris-69-rs/ppm/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Lycoris-69-rs/ppm?sort=semver)](https://github.com/Lycoris-69-rs/ppm/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Rust](https://img.shields.io/badge/rust-1.88%2B-orange.svg)
 
@@ -95,8 +95,8 @@ colours nor a background and inherits the terminal theme.
 Download the latest `ppm-linux-x86_64` release asset, verify it, and install it:
 
 ```bash
-curl -fLO https://github.com/Lycoris-69-rs/ppm-rs/releases/latest/download/ppm-linux-x86_64
-curl -fLO https://github.com/Lycoris-69-rs/ppm-rs/releases/latest/download/SHA256SUMS
+curl -fLO https://github.com/Lycoris-69-rs/ppm/releases/latest/download/ppm-linux-x86_64
+curl -fLO https://github.com/Lycoris-69-rs/ppm/releases/latest/download/SHA256SUMS
 sha256sum -c SHA256SUMS
 
 install -Dm755 ppm-linux-x86_64 ~/.local/bin/ppm
@@ -110,7 +110,7 @@ x86_64 Linux on Arch and links against the system glibc.
 ### With Cargo (from git)
 
 ```bash
-cargo install --git https://github.com/Lycoris-69-rs/ppm-rs
+cargo install --git https://github.com/Lycoris-69-rs/ppm
 ```
 
 This installs the `ppm` command into `~/.cargo/bin`.
@@ -118,8 +118,8 @@ This installs the `ppm` command into `~/.cargo/bin`.
 ### From source
 
 ```bash
-git clone https://github.com/Lycoris-69-rs/ppm-rs.git
-cd ppm-rs
+git clone https://github.com/Lycoris-69-rs/ppm.git
+cd ppm
 cargo build --release --locked
 install -Dm755 target/release/ppm ~/.local/bin/ppm
 ```
@@ -129,7 +129,7 @@ install -Dm755 target/release/ppm ~/.local/bin/ppm
 Replace the binary with the newest release asset, or rebuild from git:
 
 ```bash
-cargo install --git https://github.com/Lycoris-69-rs/ppm-rs --force
+cargo install --git https://github.com/Lycoris-69-rs/ppm --force
 ```
 
 Check the installed version with `ppm --version`. Updating PPM itself is
